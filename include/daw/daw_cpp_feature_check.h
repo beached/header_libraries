@@ -271,3 +271,15 @@ inline constexpr bool daw_has_cx_cmath = false;
 #define DAW_HAS_CPP23_STR_RESIZE_OVERWRITE 1
 #endif
 #endif
+
+#if defined( __cpp_constexpr )
+#if __cpp_constexpr >= 202406L
+#define DAW_HAS_CPP26_CONSTEXPR_PLNEW 1
+#endif
+#endif
+
+#if defined( DAW_HAS_CPP26_CONSTEXPR_PLNEW )
+#	define DAW_CPP26_CONSTEXPR_PLNEW constexpr
+#else
+#	define DAW_CPP26_CONSTEXPR_PLNEW inline 
+#endif
