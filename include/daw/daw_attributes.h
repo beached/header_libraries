@@ -56,8 +56,10 @@
 
 #if not defined( DAW_NO_FORCED_INLINE )
 #define DAW_ATTRIB_INLINE [[gnu::always_inline]] inline
+#define DAW_ATTRIB_INLINE2 [[gnu::always_inline]] 
 #else
 #define DAW_ATTRIB_INLINE inline
+#define DAW_ATTRIB_INLINE2 
 #endif
 #define DAW_ATTRIB_NOINLINE [[gnu::noinline]]
 
@@ -90,11 +92,14 @@
 #if not defined( DAW_NO_FORCED_INLINE )
 #ifdef DAW_ATTRIB_USE_NEW_MSVC
 #define DAW_ATTRIB_INLINE [[msvc::forceinline]] inline
+#define DAW_ATTRIB_INLINE2 [[msvc::forceinline]] 
 #else
 #define DAW_ATTRIB_INLINE __forceinline
+#define DAW_ATTRIB_INLINE2 
 #endif
 #else
 #define DAW_ATTRIB_INLINE inline
+#define DAW_ATTRIB_INLINE2
 #endif
 #define DAW_ATTRIB_NOINLINE __declspec( noinline )
 
@@ -105,6 +110,7 @@
 #define DAW_ATTRIB_HIDDEN
 #define DAW_ATTRIB_PUBLIC
 #define DAW_ATTRIB_INLINE inline
+#define DAW_ATTRIB_INLINE2
 #define DAW_ATTRIB_NOINLINE
 
 #endif

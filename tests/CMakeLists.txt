@@ -30,6 +30,7 @@ set( TEST_SOURCES
 		 daw_bounded_vector_test.cpp
 		 daw_cfile_ptr_test.cpp
 		 daw_constant_test.cpp
+		 daw_construct_at_test.cpp
 		 daw_container_algorithm_test.cpp
 		 daw_contract_test.cpp
 		 daw_copy_cvref_t_tests.cpp
