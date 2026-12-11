@@ -1410,13 +1410,13 @@ namespace daw::cxmath {
 #pragma warning( push )
 #pragma warning( disable : 4389 )
 #endif
-			if constexpr( not( std::is_integral_v<T> and std::is_integral_v<U> ) or
-			              std::is_signed_v<T> == std::is_signed_v<U> ) {
+			if constexpr( not( daw::is_integral_v<T> and daw::is_integral_v<U> ) or
+			              daw::is_signed_v<T> == daw::is_signed_v<U> ) {
 				return t == u;
-			} else if constexpr( std::is_signed_v<T> ) {
-				return t >= T{ 0 } and as<std::make_unsigned_t<T>>( t ) == u;
+			} else if constexpr( daw::is_signed_v<T> ) {
+				return t >= T{ 0 } and as<daw::make_unsigned_t<T>>( t ) == u;
 			} else {
-				return u >= U{ 0 } and t == as<std::make_unsigned_t<U>>( u );
+				return u >= U{ 0 } and t == as<daw::make_unsigned_t<U>>( u );
 			}
 
 #if defined( DAW_HAS_MSVC )
@@ -1447,13 +1447,13 @@ namespace daw::cxmath {
 #pragma warning( push )
 #pragma warning( disable : 4389 )
 #endif
-			if constexpr( not( std::is_integral_v<T> and std::is_integral_v<U> ) or
-			              std::is_signed_v<T> == std::is_signed_v<U> ) {
+			if constexpr( not( daw::is_integral_v<T> and daw::is_integral_v<U> ) or
+			              daw::is_signed_v<T> == daw::is_signed_v<U> ) {
 				return t < u;
-			} else if constexpr( std::is_signed_v<T> ) {
-				return t < 0 or as<std::make_unsigned_t<T>>( t ) < u;
+			} else if constexpr( daw::is_signed_v<T> ) {
+				return t < 0 or as<daw::make_unsigned_t<T>>( t ) < u;
 			} else {
-				return u >= 0 and t < as<std::make_unsigned_t<U>>( u );
+				return u >= 0 and t < as<daw::make_unsigned_t<U>>( u );
 			}
 #if defined( DAW_HAS_MSVC )
 #pragma warning( pop )

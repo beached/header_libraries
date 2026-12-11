@@ -60,6 +60,80 @@ static_assert( flt_eql_exact( daw::cxmath::fpow2( 2 ), 4.0f ) );
 static_assert( flt_eql_exact( daw::cxmath::dpow2( 0 ), 1.0 ) );
 static_assert( daw::cxmath::pow10_v<5> == 100000 );
 
+namespace {
+	template<typename T, typename U>
+	constexpr bool check_cxmath_cmp_equal( T lhs, U rhs ) {
+		return daw::cxmath::cmp_equal( lhs, rhs ) and
+		       daw::cxmath::cmp_equal( rhs, lhs ) and
+		       not daw::cxmath::cmp_not_equal( lhs, rhs ) and
+		       not daw::cxmath::cmp_not_equal( rhs, lhs ) and
+		       not daw::cxmath::cmp_less( lhs, rhs ) and
+		       not daw::cxmath::cmp_less( rhs, lhs ) and
+		       not daw::cxmath::cmp_greater( lhs, rhs ) and
+		       not daw::cxmath::cmp_greater( rhs, lhs ) and
+		       daw::cxmath::cmp_less_equal( lhs, rhs ) and
+		       daw::cxmath::cmp_less_equal( rhs, lhs ) and
+		       daw::cxmath::cmp_greater_equal( lhs, rhs ) and
+		       daw::cxmath::cmp_greater_equal( rhs, lhs );
+	}
+
+	template<typename T, typename U>
+	constexpr bool check_cxmath_cmp_less( T lhs, U rhs ) {
+		return not daw::cxmath::cmp_equal( lhs, rhs ) and
+		       not daw::cxmath::cmp_equal( rhs, lhs ) and
+		       daw::cxmath::cmp_not_equal( lhs, rhs ) and
+		       daw::cxmath::cmp_not_equal( rhs, lhs ) and
+		       daw::cxmath::cmp_less( lhs, rhs ) and
+		       not daw::cxmath::cmp_less( rhs, lhs ) and
+		       not daw::cxmath::cmp_greater( lhs, rhs ) and
+		       daw::cxmath::cmp_greater( rhs, lhs ) and
+		       daw::cxmath::cmp_less_equal( lhs, rhs ) and
+		       not daw::cxmath::cmp_less_equal( rhs, lhs ) and
+		       not daw::cxmath::cmp_greater_equal( lhs, rhs ) and
+		       daw::cxmath::cmp_greater_equal( rhs, lhs );
+	}
+
+	// Same-signedness comparisons, including different widths.
+	static_assert( check_cxmath_cmp_equal( 0, 0LL ) );
+	static_assert( check_cxmath_cmp_equal( std::uint8_t{ 42 },
+	                                       std::uint64_t{ 42 } ) );
+	static_assert( check_cxmath_cmp_less( -2, -1LL ) );
+	static_assert( check_cxmath_cmp_less( std::uint8_t{ 1 },
+	                                      std::uint64_t{ 2 } ) );
+
+	// Mixed signedness is the case these helpers are intended to make safe.
+	static_assert( check_cxmath_cmp_equal( 0, 0U ) );
+	static_assert( check_cxmath_cmp_equal( 42, 42ULL ) );
+	static_assert( check_cxmath_cmp_less( -1, 0U ) );
+	static_assert(
+	  check_cxmath_cmp_less( -1LL, std::numeric_limits<unsigned>::max( ) ) );
+	static_assert( check_cxmath_cmp_less( 7U, 8 ) );
+	static_assert( check_cxmath_cmp_less(
+	  std::numeric_limits<int>::max( ),
+	  daw::as<unsigned long long>( std::numeric_limits<int>::max( ) ) + 1ULL ) );
+	static_assert(
+	  check_cxmath_cmp_less( std::numeric_limits<long long>::max( ),
+		                       std::numeric_limits<unsigned long long>::max( ) ) );
+	static_assert( daw::cxmath::cmp_less_equal( 42, 64 ) );
+#if defined( DAW_HAS_INT128 )
+	using int128 = daw::int128_t;
+	using uint128 = daw::uint128_t;
+
+	inline constexpr uint128 uint128_one = daw::as<uint128>( 1 );
+	inline constexpr uint128 uint128_high = uint128_one << 100U;
+	inline constexpr int128 int128_high = daw::as<int128>( uint128_high );
+
+	static_assert( check_cxmath_cmp_equal( int128_high, uint128_high ) );
+	static_assert( check_cxmath_cmp_less( daw::as<int128>( -1 ), uint128{ 0 } ) );
+	static_assert( check_cxmath_cmp_less(
+	  std::numeric_limits<std::uint64_t>::max( ), uint128_high ) );
+	static_assert( check_cxmath_cmp_less(
+	  std::numeric_limits<std::int64_t>::max( ), int128_high ) );
+	static_assert( check_cxmath_cmp_less( daw::max_value<int128>,
+	                                      daw::max_value<uint128> ) );
+#endif
+} // namespace
+
 template<typename Float>
 constexpr auto ulp_diff( Float lhs, Float rhs ) {
 	using UInt = daw::cxmath::cxmath_impl::unsigned_float_type_t<Float>;
@@ -136,8 +210,7 @@ bool cxmath_regression_tests( ) {
 	// is_even must be the complement of is_odd for integral values.
 	return daw::cxmath::is_even( 2 ) and not daw::cxmath::is_even( 3 ) and
 	       daw::cxmath::is_odd( 3 ) and not daw::cxmath::is_odd( 2 ) and
-	       daw::cxmath::dpow2( 0 ) == 1.0 and
-	       daw::cxmath::dpow10( 0 ) == 1.0 and
+	       daw::cxmath::dpow2( 0 ) == 1.0 and daw::cxmath::dpow10( 0 ) == 1.0 and
 	       daw::cxmath::pow10( 0 ) == 1U;
 }
 
@@ -208,7 +281,8 @@ int main( )
 		  return sum;
 	  },
 	  daw::make_random_data<int32_t, std::vector<float>>(
-	    1'000, std::numeric_limits<float>::min_exponent10,
+	    1'000,
+	    std::numeric_limits<float>::min_exponent10,
 	    std::numeric_limits<float>::max_exponent10 ) );
 
 	daw::bench_n_test<RUNCOUNT>(

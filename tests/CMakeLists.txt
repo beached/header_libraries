@@ -30,6 +30,7 @@ set( TEST_SOURCES
 		 daw_bounded_vector_test.cpp
 		 daw_cfile_ptr_test.cpp
 		 daw_constant_test.cpp
+		 daw_construct_at_test.cpp
 		 daw_container_algorithm_test.cpp
 		 daw_contract_test.cpp
 		 daw_copy_cvref_t_tests.cpp
@@ -179,6 +180,7 @@ set( CPP20_TEST_SOURCES
 		 daw_observer_ptr_test.cpp
 		 daw_poly_value_test.cpp
 		 daw_ref_storage_test.cpp
+		 daw_recursive_equality_comparable_test.cpp
 		 )
 
 set( CPP20_NOT_MSVC_TEST_SOURCES

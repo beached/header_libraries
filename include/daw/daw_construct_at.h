@@ -8,30 +8,26 @@
 
 #pragma once
 
-#include "daw_move.h"
+#include "daw/daw_attributes.h"
+#include "daw/daw_cpp_feature_check.h"
+#include "daw/daw_move.h"
 
 #include <memory>
 #include <new>
 #include <type_traits>
 
 namespace daw {
-#if not defined( __cpp_lib_constexpr_dynamic_alloc )
-
 	template<typename T, typename Storage, typename... Args>
-	inline T *construct_at( Storage *p, Args &&...args ) {
+	// DAW_ATTRIB_INLINE already has inline and DAW_CPP26_CONSTEXPR_PLNEW is
+	// inline prior to C++26. Using both is a duplicate inline error
+	DAW_ATTRIB_INLINE2 DAW_CPP26_CONSTEXPR_PLNEW T *
+	construct_at( Storage *p, Args &&...args ) {
+		static_assert( not std::is_const_v<Storage> and
+		               not std::is_volatile_v<Storage> );
 		if constexpr( std::is_aggregate_v<T> ) {
-			return ::new( const_cast<void *>(
-			  static_cast<const volatile void *>( p ) ) ) T{ DAW_FWD( args )... };
+			return ::new( static_cast<void *>( p ) ) T{ DAW_FWD( args )... };
 		} else {
-			return ::new( const_cast<void *>(
-			  static_cast<const volatile void *>( p ) ) ) T( DAW_FWD( args )... );
+			return ::new( static_cast<void *>( p ) ) T( DAW_FWD( args )... );
 		}
 	}
-#else
-
-	template<typename T, typename Storage, typename... Args>
-	inline constexpr T *construct_at( Storage *p, Args &&...args ) {
-		return std::construct_at( reinterpret_cast<T *>( p ), DAW_FWD( args )... );
-	}
-#endif
 } // namespace daw
