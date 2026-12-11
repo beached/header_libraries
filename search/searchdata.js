@@ -11,8 +11,8 @@ var indexSectionsWithContent =
   8: "abdefilnrstuyz",
   9: ":bcdgmopstuvz",
   10: "_cdgm",
-  11: "crsv",
-  12: "d"
+  11: "bcsv",
+  12: "abcefhiknoprs"
 };
 
 var indexSectionNames =

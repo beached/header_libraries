@@ -1,7 +1,7 @@
 var searchData=
 [
   ['second_0',['second',['../structdaw_1_1iterator__pair.html#a0bd69b37f2d2e6a3a6bf40359a896298',1,'daw::iterator_pair']]],
-  ['separator_1',['separator',['../structdaw_1_1fmt__range.html#a37cfdcb475d8afccf56fb3b66023bc53',1,'daw::fmt_range::Separator'],['../structdaw_1_1fmt__tuple.html#aac659d0ec063fdbf9b0dd951692c4d10',1,'daw::fmt_tuple::Separator']]],
+  ['separator_1',['Separator',['../structdaw_1_1fmt__range.html#a37cfdcb475d8afccf56fb3b66023bc53',1,'daw::fmt_range::Separator'],['../structdaw_1_1fmt__tuple.html#aac659d0ec063fdbf9b0dd951692c4d10',1,'daw::fmt_tuple::Separator']]],
   ['sized_5ffor_5foverwrite_2',['sized_for_overwrite',['../namespacedaw.html#a2497791d9d0312f29dc017caa102a44b',1,'daw']]],
   ['slide_5fsize_3',['slide_size',['../structdaw_1_1pipelines_1_1pimpl_1_1_slide__t.html#aac698a8474c3af117fa2a4cdf278372c',1,'daw::pipelines::pimpl::Slide_t']]],
   ['sort_4',['Sort',['../namespacedaw_1_1pipelines.html#a3e840e16b01d32df674bcd33b484d4a0',1,'daw::pipelines']]],

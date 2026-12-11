@@ -16,7 +16,9 @@ var searchData=
   ['hash_5fset_5ft_13',['hash_set_t',['../classdaw_1_1hash__set__t.html',1,'daw']]],
   ['hash_5ftable_14',['hash_table',['../structdaw_1_1hash__table.html',1,'daw']]],
   ['hash_5ftable_5fitem_5fiterator_15',['hash_table_item_iterator',['../structdaw_1_1hash__table__item__iterator.html',1,'daw']]],
-  ['heap_5farray_16',['heap_array',['../structdaw_1_1heap__array.html',1,'daw']]],
-  ['heap_5farray_3c_20impl_3a_3ahash_5ftable_5fitem_3c_20value_5ftype_20_3e_20_3e_17',['heap_array&lt; impl::hash_table_item&lt; value_type &gt; &gt;',['../structdaw_1_1heap__array.html',1,'daw']]],
-  ['heap_5fvalue_18',['heap_value',['../structdaw_1_1heap__value.html',1,'daw']]]
+  ['hash_5ftable_5fitem_5fiterator_3c_20value_5ftype_20_3e_16',['hash_table_item_iterator&lt; value_type &gt;',['../structdaw_1_1hash__table__item__iterator.html',1,'daw']]],
+  ['hash_5ftable_5fitem_5fiterator_3c_20value_5ftype_20const_20_3e_17',['hash_table_item_iterator&lt; value_type const &gt;',['../structdaw_1_1hash__table__item__iterator.html',1,'daw']]],
+  ['heap_5farray_18',['heap_array',['../structdaw_1_1heap__array.html',1,'daw']]],
+  ['heap_5farray_3c_20impl_3a_3ahash_5ftable_5fitem_3c_20value_5ftype_20_3e_20_3e_19',['heap_array&lt; impl::hash_table_item&lt; value_type &gt; &gt;',['../structdaw_1_1heap__array.html',1,'daw']]],
+  ['heap_5fvalue_20',['heap_value',['../structdaw_1_1heap__value.html',1,'daw']]]
 ];

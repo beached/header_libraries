@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['data_5ft_0',['data_t',['../uniondaw_1_1function__ref_3_01void_07_params_8_8_8_08_4_1_1data__t.html',1,'daw::function_ref&lt; void(Params...)&gt;::data_t'],['../uniondaw_1_1function__view__table__storage_1_1data__t.html',1,'daw::function_view_table_storage&lt; Result, Args &gt;::data_t'],['../uniondaw_1_1function__view__table__storage_3_01void_00_01_args_8_8_8_01_4_1_1data__t.html',1,'daw::function_view_table_storage&lt; void, Args... &gt;::data_t'],['../uniondaw_1_1function__ref_3_01_result_07_params_8_8_8_08_4_1_1data__t.html',1,'daw::function_ref&lt; Result(Params...)&gt;::data_t']]],
+  ['data_5ft_0',['data_t',['../uniondaw_1_1function__ref_3_01_result_07_params_8_8_8_08_4_1_1data__t.html',1,'daw::function_ref&lt; Result(Params...)&gt;::data_t'],['../uniondaw_1_1function__ref_3_01void_07_params_8_8_8_08_4_1_1data__t.html',1,'daw::function_ref&lt; void(Params...)&gt;::data_t'],['../uniondaw_1_1function__view__table__storage_1_1data__t.html',1,'daw::function_view_table_storage&lt; Result, Args &gt;::data_t'],['../uniondaw_1_1function__view__table__storage_3_01void_00_01_args_8_8_8_01_4_1_1data__t.html',1,'daw::function_view_table_storage&lt; void, Args... &gt;::data_t']]],
   ['deduced_5ftype_1',['deduced_type',['../structdaw_1_1deduced__type.html',1,'daw']]],
   ['default_5fdeleter_2',['default_deleter',['../structdaw_1_1default__deleter.html',1,'daw']]],
   ['default_5fdeleter_3c_20t_5b_5d_3e_3',['default_deleter&lt; T[]&gt;',['../structdaw_1_1default__deleter_3_01_t_0f_0e_4.html',1,'daw']]],
