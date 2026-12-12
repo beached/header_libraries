@@ -225,6 +225,7 @@ namespace {
 			auto const lb = lanes_in<T>( b );
 			auto const sum = lanes_of( vec_t::load( a.data( ) ) + vec_t::load( b.data( ) ) );
 			auto const diff = lanes_of( vec_t::load( a.data( ) ) - vec_t::load( b.data( ) ) );
+			auto const bor = lanes_of( vec_t::load( a.data( ) ) | vec_t::load( b.data( ) ) );
 			for( std::size_t i = 0; i < la.size( ); ++i ) {
 				if( not( sum[i] == static_cast<T>( la[i] + lb[i] ) ) ) {
 				daw_ensure_error( true, "vec128 operator+ differs" );
@@ -232,6 +233,9 @@ namespace {
 				if( not( diff[i] == static_cast<T>( la[i] - lb[i] ) ) ) {
 				daw_ensure_error( true, "vec128 operator- differs" );
 			}
+				if( not( bor[i] == static_cast<T>( la[i] | lb[i] ) ) ) {
+					daw_ensure_error( true, "vec128 operator| differs" );
+				}
 			}
 		}
 	}
@@ -269,6 +273,25 @@ namespace {
 		}
 		if( not( v8::load_low( bytes.data( ) ).low64( ) == 0xA7A6'A5A4'A3A2'A1A0ULL ) ) {
 			daw_ensure_error( true, "vec128 low64 differs" );
+		}
+
+		// is_zero: true only when all 16 bytes are 0, including the high half
+		{
+			std::array<unsigned char, 16> z{ };
+			if( not v8::load( z.data( ) ).is_zero( ) ) {
+				daw_ensure_error( true, "vec128 is_zero false for zero" );
+			}
+			for( std::size_t i = 0; i < z.size( ); ++i ) {
+				for( unsigned char const b : { 0x01, 0x80, 0xFF } ) {
+					z.fill( 0 );
+					z[i] = b;
+					if( v8::load( z.data( ) ).is_zero( ) or
+					    v16::load( z.data( ) ).is_zero( ) or
+					    v32::load( z.data( ) ).is_zero( ) ) {
+						daw_ensure_error( true, "vec128 is_zero true for non zero" );
+					}
+				}
+			}
 		}
 
 		for( int n = 0; n < 10'000; ++n ) {

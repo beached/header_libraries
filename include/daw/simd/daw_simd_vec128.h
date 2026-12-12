@@ -211,6 +211,16 @@ namespace daw::simd_impl {
 #endif
 		}
 
+		/// Bitwise, the same for every lane width
+		[[nodiscard]] DAW_ATTRIB_INLINE friend vec128 operator|( vec128 lhs,
+		                                                         vec128 rhs ) noexcept {
+#if defined( DAW_HAS_NEON_SIMD )
+			return vec128( vorrq_u8( lhs.m_value, rhs.m_value ) );
+#else
+			return vec128( _mm_or_si128( lhs.m_value, rhs.m_value ) );
+#endif
+		}
+
 		/// Lane n of the result, which has lanes twice as wide, is
 		/// v[2n] * w[2n] + v[2n + 1] * w[2n + 1].  For 8 bit lanes every w lane
 		/// must be < 128 and every result <= 32767.  For 16 bit lanes every v
@@ -301,6 +311,21 @@ namespace daw::simd_impl {
 			       ( static_cast<std::uint64_t>( static_cast<std::uint32_t>(
 			           _mm_extract_epi32( m_value, 1 ) ) )
 			         << 32U );
+#endif
+		}
+
+		/// Every lane is 0
+		[[nodiscard]] DAW_ATTRIB_INLINE bool is_zero( ) const noexcept {
+#if defined( DAW_HAS_NEON_SIMD )
+#if defined( __aarch64__ )
+			return vmaxvq_u8( m_value ) == 0;
+#else
+			auto const folded =
+			  vorr_u8( vget_low_u8( m_value ), vget_high_u8( m_value ) );
+			return vget_lane_u64( vreinterpret_u64_u8( folded ), 0 ) == 0;
+#endif
+#else
+			return _mm_testz_si128( m_value, m_value ) != 0;
 #endif
 		}
 	};
