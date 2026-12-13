@@ -99,9 +99,6 @@ namespace daw {
 #else
 			static constexpr bool has_signaling_NaN = false;
 #endif
-			static constexpr std::float_denorm_style has_denorm =
-			  std::denorm_present;
-			static constexpr bool has_denorm_loss = false;
 
 			static constexpr gnu_float128_t infinity( ) noexcept {
 				return gnu_float128_t( __builtin_huge_val( ) );

@@ -3056,8 +3056,6 @@ namespace std {
 		static constexpr bool has_infinity = false;
 		static constexpr bool has_quiet_NaN = false;
 		static constexpr bool has_signaling_NaN = false;
-		static constexpr bool has_denorm = false;
-		static constexpr bool has_denorm_loss = false;
 		static constexpr std::float_round_style round_style =
 		  std::round_toward_zero;
 		static constexpr bool is_iec559 = false;
@@ -3104,7 +3102,7 @@ namespace std {
 			return daw::UInt64( );
 		}
 
-		static constexpr daw::UInt64 signalling_NaN( ) noexcept {
+		static constexpr daw::UInt64 signaling_NaN( ) noexcept {
 			return daw::UInt64( );
 		}
 
@@ -3122,8 +3120,6 @@ namespace std {
 		static constexpr bool has_infinity = false;
 		static constexpr bool has_quiet_NaN = false;
 		static constexpr bool has_signaling_NaN = false;
-		static constexpr bool has_denorm = false;
-		static constexpr bool has_denorm_loss = false;
 		static constexpr std::float_round_style round_style =
 		  std::round_toward_zero;
 		static constexpr bool is_iec559 = false;
@@ -3170,7 +3166,7 @@ namespace std {
 			return daw::UInt32( );
 		}
 
-		static constexpr daw::UInt32 signalling_NaN( ) noexcept {
+		static constexpr daw::UInt32 signaling_NaN( ) noexcept {
 			return daw::UInt32( );
 		}
 
@@ -3188,8 +3184,6 @@ namespace std {
 		static constexpr bool has_infinity = false;
 		static constexpr bool has_quiet_NaN = false;
 		static constexpr bool has_signaling_NaN = false;
-		static constexpr bool has_denorm = false;
-		static constexpr bool has_denorm_loss = false;
 		static constexpr std::float_round_style round_style =
 		  std::round_toward_zero;
 		static constexpr bool is_iec559 = false;
@@ -3236,7 +3230,7 @@ namespace std {
 			return daw::UInt16( );
 		}
 
-		static constexpr daw::UInt16 signalling_NaN( ) noexcept {
+		static constexpr daw::UInt16 signaling_NaN( ) noexcept {
 			return daw::UInt16( );
 		}
 
@@ -3254,8 +3248,6 @@ namespace std {
 		static constexpr bool has_infinity = false;
 		static constexpr bool has_quiet_NaN = false;
 		static constexpr bool has_signaling_NaN = false;
-		static constexpr bool has_denorm = false;
-		static constexpr bool has_denorm_loss = false;
 		static constexpr std::float_round_style round_style =
 		  std::round_toward_zero;
 		static constexpr bool is_iec559 = false;
@@ -3302,7 +3294,7 @@ namespace std {
 			return daw::UInt8( );
 		}
 
-		static constexpr daw::UInt8 signalling_NaN( ) noexcept {
+		static constexpr daw::UInt8 signaling_NaN( ) noexcept {
 			return daw::UInt8( );
 		}
 
