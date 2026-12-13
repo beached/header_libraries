@@ -70,6 +70,25 @@ namespace daw::cxmath {
 		template<typename T>
 		using unsigned_float_type_t = typename unsigned_float_type_impl<T>::type;
 
+		/// The bit layout of Real is known here, float and double
+		template<typename Real, typename = void>
+		inline constexpr bool has_float_bits_v = false;
+
+		template<typename Real>
+		inline constexpr bool has_float_bits_v<
+		  Real, std::void_t<typename unsigned_float_type_impl<Real>::type>> = true;
+
+		/// The types is_nan, is_inf and is_finite accept: std floating point
+		/// types, std::float16_t and long double included, and __float128,
+		/// which is not std::is_floating_point_v in strict modes
+		template<typename Real>
+		inline constexpr bool is_cx_float_v = std::is_floating_point_v<Real>;
+
+#if defined( __SIZEOF_FLOAT128__ ) and not defined( _MSC_VER )
+		template<>
+		inline constexpr bool is_cx_float_v<__float128> = true;
+#endif
+
 		template<typename>
 		inline constexpr no_specialization significand_mask_v = { };
 
@@ -974,14 +993,20 @@ namespace daw::cxmath {
 		return cxmath_impl::fp_classify_impl( uint );
 	}
 
-	template<typename Real, std::enable_if_t<std::is_floating_point_v<Real>,
-	                                         std::nullptr_t> = nullptr>
+	template<typename Real,
+	         std::enable_if_t<cxmath_impl::is_cx_float_v<Real>, std::nullptr_t> =
+	           nullptr>
 	[[nodiscard]] inline constexpr bool is_nan( Real r ) {
+		if constexpr( cxmath_impl::has_float_bits_v<Real> ) {
 #if defined( DAW_CX_BIT_CAST )
-		return fp_classify( r ) == fp_classes::nan;
+			return fp_classify( r ) == fp_classes::nan;
 #else
-		return ( r != r );
+			return ( r != r );
 #endif
+		} else {
+			// No bit layout here for Real, e.g. std::float16_t or long double
+			return ( r != r );
+		}
 	}
 	static_assert( is_nan( daw::numeric_limits<double>::quiet_NaN( ) ) );
 	static_assert( is_nan( daw::numeric_limits<double>::signaling_NaN( ) ) );
@@ -1245,15 +1270,23 @@ namespace daw::cxmath {
 	}
 #endif
 
-	template<typename Real, std::enable_if_t<std::is_floating_point_v<Real>,
-	                                         std::nullptr_t> = nullptr>
+	template<typename Real,
+	         std::enable_if_t<cxmath_impl::is_cx_float_v<Real>, std::nullptr_t> =
+	           nullptr>
 	[[nodiscard]] inline constexpr bool is_inf( Real r ) {
+		if constexpr( cxmath_impl::has_float_bits_v<Real> ) {
 #if defined( DAW_CX_BIT_CAST )
-		return fp_classify( r ) == fp_classes::infinity;
+			return fp_classify( r ) == fp_classes::infinity;
 #else
-		return ( r == daw::numeric_limits<Real>::infinity( ) ) |
-		       ( r == -daw::numeric_limits<Real>::infinity( ) );
+			return ( r == daw::numeric_limits<Real>::infinity( ) ) |
+			       ( r == -daw::numeric_limits<Real>::infinity( ) );
 #endif
+		} else {
+			// No bit layout here for Real.  Comparisons, unlike inf - inf, stay
+			// constant expressions
+			return ( r == daw::numeric_limits<Real>::infinity( ) ) |
+			       ( r == -daw::numeric_limits<Real>::infinity( ) );
+		}
 	}
 	static_assert( not is_inf( daw::numeric_limits<double>::quiet_NaN( ) ) );
 	static_assert( not is_inf( daw::numeric_limits<double>::signaling_NaN( ) ) );
@@ -1264,9 +1297,13 @@ namespace daw::cxmath {
 	static_assert( is_inf( daw::numeric_limits<float>::infinity( ) ) );
 	static_assert( not is_inf( 5.5f ) );
 
-	template<typename Real, std::enable_if_t<std::is_floating_point_v<Real>,
-	                                         std::nullptr_t> = nullptr>
+	template<typename Real,
+	         std::enable_if_t<cxmath_impl::is_cx_float_v<Real>, std::nullptr_t> =
+	           nullptr>
 	[[nodiscard]] inline constexpr bool is_finite( Real r ) {
+		if constexpr( not cxmath_impl::has_float_bits_v<Real> ) {
+			return not is_nan( r ) and not is_inf( r );
+		} else {
 #if defined( DAW_CX_BIT_CAST )
 		switch( fp_classify( r ) ) {
 		case fp_classes::infinity:
@@ -1281,6 +1318,7 @@ namespace daw::cxmath {
 #else
 		return not is_nan( r ) and not is_inf( r );
 #endif
+		}
 	}
 	static_assert( not is_finite( daw::numeric_limits<double>::quiet_NaN( ) ) );
 	static_assert(

@@ -24,7 +24,7 @@ jobs:
       matrix:
         cpp_version: [ 17, 20 ]
         build_type: [ Debug, Release ]
-        os: [ ubuntu-24.04 ]
+        os: [ ubuntu-26.04 ]
         toolset: [ g++-12, g++-13, clang++-20, clang++-21 ]
         exclude:
           - toolset: g++-12
@@ -39,16 +39,12 @@ jobs:
     name: "${{ matrix.os }} ${{ matrix.toolset }} ${{ matrix.cpp_version }} ${{ matrix.build_type }} ${{ matrix.except_type}}"
     steps:
       - uses: actions/checkout@v1
-      - name: Setup APT and Base Dependencies(24.04)
-        if: endsWith( matrix.os, '24.04' )
+      - name: Setup APT and Base Dependencies
         run: |
-          sudo wget -O /etc/apt/trusted.gpg.d/llvm.asc https://apt.llvm.org/llvm-snapshot.gpg.key
-          sudo apt-add-repository 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble main'
-          sudo apt-add-repository 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble-20 main'
-          sudo apt-add-repository 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main'
-          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-          sudo apt update
-          sudo apt install ninja-build libunwind-dev
+          # The runner image ships a packages.microsoft.com source that can fail (e.g. 403) and break apt update; we don't need it
+          sudo grep -l -r packages.microsoft.com /etc/apt/sources.list.d/ | xargs -r sudo rm -f
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libunwind-dev
       - name: Get Clang Version
         if: startsWith( matrix.toolset, 'clang' )
         run: |
@@ -63,8 +59,14 @@ jobs:
       - name: Install Clang Environment
         if: startsWith( matrix.toolset, 'clang' )
         run: |
-          sudo apt-get install --ignore-missing \
-            ${{ env.CC }}
+          # Use the distro's clang when it has this version; otherwise fall back to apt.llvm.org
+          if ! apt-cache show ${{ env.CC }} > /dev/null 2>&1; then
+            CODENAME=$(lsb_release -cs)
+            sudo wget -qO /etc/apt/trusted.gpg.d/llvm.asc https://apt.llvm.org/llvm-snapshot.gpg.key
+            sudo apt-add-repository -y "deb http://apt.llvm.org/${CODENAME}/ llvm-toolchain-${CODENAME}-${{ env.DAW_CLANG_VER }} main"
+            sudo apt-get update
+          fi
+          sudo apt-get install -y ${{ env.CC }}
       - name: Get GCC version
         if: startsWith( matrix.toolset, 'g++' )
         run: |
@@ -77,7 +79,7 @@ jobs:
       - name: Install GCC Environment
         if: startsWith( matrix.toolset, 'g++' )
         run: |
-          sudo apt install ${{ env.CC }} ${{ env.CXX }}
+          sudo apt-get install -y ${{ env.CC }} ${{ env.CXX }}
       - name: Create Build
         run: |
           mkdir build
