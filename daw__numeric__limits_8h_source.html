@@ -90,13 +90,145 @@ $(function() {
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;limits&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacedaw.html">daw</a> {</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="structdaw_1_1numeric__limits.html">   15</a></span>  <span class="keyword">struct </span><a class="code hl_struct" href="structdaw_1_1numeric__limits.html">numeric_limits</a> : std::numeric_limits&lt;T&gt; {};</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>} <span class="comment">// namespace daw</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacedaw.html">daw</a> {</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="structdaw_1_1numeric__limits.html">   16</a></span>  <span class="keyword">struct </span><a class="code hl_struct" href="structdaw_1_1numeric__limits.html">numeric_limits</a> : std::numeric_limits&lt;T&gt; {};</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#if defined( __SIZEOF_FLOAT128__ ) and not defined( _MSC_VER )</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <span class="keyword">namespace </span>numeric_limits_impl {</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    __extension__ <span class="keyword">typedef</span> __float128 gnu_float128_t;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">struct </span>gnu_float128_limits {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t pow4( gnu_float128_t v ) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        <span class="keywordflow">return</span> v * v * v * v;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>      }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>      <span class="comment">// 0x1.0p-16352</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t p2_m16352( ) noexcept {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="comment">// 0x1.0p-1022</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        <span class="keywordflow">return</span> pow4( pow4( gnu_float128_t( 2.2250738585072014e-308 ) ) );</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>      }</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>      <span class="comment">// 0x1.0p+16256</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t p2_16256( ) noexcept {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="comment">// 0x1.0p+1016</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="keywordflow">return</span> pow4( pow4( gnu_float128_t( 7.0222388080559215e+305 ) ) );</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>      }</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_specialized = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t( min )( ) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <span class="comment">// 0x1.0p-30 * 0x1.0p-16352</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keywordflow">return</span> gnu_float128_t( 9.3132257461547852e-10 ) * p2_m16352( );</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>      }</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t( max )( ) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <span class="comment">// (0x1.fffffffffffffp+127 + 0x0.fffffffffffffp+75 + 0x0.ffp+23)</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="comment">// * 0x1.0p+16256</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keywordflow">return</span> ( gnu_float128_t( 3.4028236692093843e+38 ) +</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>                 gnu_float128_t( 3.7778931862957153e+22 ) +</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>                 gnu_float128_t( 8.35584e+6 ) ) *</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>               p2_16256( );</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>      }</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t lowest( ) noexcept {</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <span class="keywordflow">return</span> -( <a class="code hl_function" href="namespacedaw_1_1tuple.html#a7405b3991a831dfc6c3550ba90632daa">max</a> )( );</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>      }</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespacedaw.html#ac0c6c68adc5ad9c58bfdf5131098ed39">digits</a> = 113;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespacedaw.html#a84d4ae14cd6b02e330ff4ebb7db2114d">digits10</a> = 33;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespacedaw.html#a6d7e33166e2760f57bfa592493f44d2b">max_digits10</a> = 36;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> <a class="code hl_typedef" href="namespacedaw.html#a8fd3b7e945cffaf0308329bf917e2510">is_signed</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_integer = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_exact = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> radix = 2;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t epsilon( ) noexcept {</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="comment">// 0x1.0p-112</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keywordflow">return</span> gnu_float128_t( 1.9259299443872359e-34 );</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>      }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t round_error( ) noexcept {</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keywordflow">return</span> gnu_float128_t( 0.5 );</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>      }</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> min_exponent = -16381;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> min_exponent10 = -4931;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> max_exponent = 16384;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> max_exponent10 = 4932;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> has_infinity = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> has_quiet_NaN = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#if defined( __has_builtin )</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#if __has_builtin( __builtin_nansq )</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor">#define DAW_NUMERIC_LIMITS_F128_NANS 1</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#elif __has_builtin( __builtin_bit_cast ) and \</span></div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">  __has_builtin( __builtin_nansf128 )</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor">#define DAW_NUMERIC_LIMITS_F128_NANS 2</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="preprocessor">#if defined( DAW_NUMERIC_LIMITS_F128_NANS )</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> has_signaling_NaN = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> has_signaling_NaN = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span> </div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t <a class="code hl_enumvalue" href="namespacedaw_1_1cxmath.html#a1fbf2614ecb56c28c2e46b2b682dd778af2fdee93271556e428dd9507b3da7235">infinity</a>( ) noexcept {</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        <span class="keywordflow">return</span> gnu_float128_t( __builtin_huge_val( ) );</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>      }</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t quiet_NaN( ) noexcept {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        <span class="keywordflow">return</span> gnu_float128_t( __builtin_nan( <span class="stringliteral">&quot;&quot;</span> ) );</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>      }</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t signaling_NaN( ) noexcept {</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="preprocessor">#if defined( DAW_NUMERIC_LIMITS_F128_NANS ) and \</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="preprocessor">  DAW_NUMERIC_LIMITS_F128_NANS == 1</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <span class="keywordflow">return</span> __builtin_nansq( <span class="stringliteral">&quot;&quot;</span> );</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="preprocessor">#elif defined( DAW_NUMERIC_LIMITS_F128_NANS ) and \</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="preprocessor">  DAW_NUMERIC_LIMITS_F128_NANS == 2</span></div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <span class="keywordflow">return</span> __builtin_bit_cast( gnu_float128_t, __builtin_nansf128( <span class="stringliteral">&quot;&quot;</span> ) );</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordflow">return</span> quiet_NaN( );</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>      }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="preprocessor">#undef DAW_NUMERIC_LIMITS_F128_NANS</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> gnu_float128_t denorm_min( ) noexcept {</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <span class="comment">// 0x1.0p-142 * 0x1.0p-16352</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="keywordflow">return</span> gnu_float128_t( 1.7936620343357659e-43 ) * p2_m16352( );</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>      }</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_iec559 = has_signaling_NaN;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_bounded = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_modulo = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> traps = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> tinyness_before = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>      <span class="keyword">static</span> <span class="keyword">constexpr</span> std::float_round_style round_style =</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        std::round_to_nearest;</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    };</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  } <span class="comment">// namespace numeric_limits_impl</span></div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span></div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>  <span class="keyword">template</span>&lt;&gt;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>  <span class="keyword">struct </span><a class="code hl_struct" href="structdaw_1_1numeric__limits.html">numeric_limits</a>&lt;numeric_limits_impl::gnu_float128_t&gt;</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    : std::conditional_t&lt;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        std::numeric_limits&lt;numeric_limits_impl::gnu_float128_t&gt;::is_specialized,</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        std::numeric_limits&lt;numeric_limits_impl::gnu_float128_t&gt;,</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        numeric_limits_impl::gnu_float128_limits&gt; {};</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>} <span class="comment">// namespace daw</span></div>
+<div class="ttc" id="anamespacedaw_1_1cxmath_html_a1fbf2614ecb56c28c2e46b2b682dd778af2fdee93271556e428dd9507b3da7235"><div class="ttname"><a href="namespacedaw_1_1cxmath.html#a1fbf2614ecb56c28c2e46b2b682dd778af2fdee93271556e428dd9507b3da7235">daw::cxmath::fp_classes::infinity</a></div><div class="ttdeci">@ infinity</div><div class="ttdef"><b>Definition</b> <a href="daw__cxmath_8h_source.html#l00046">daw_cxmath.h:46</a></div></div>
+<div class="ttc" id="anamespacedaw_1_1tuple_html_a7405b3991a831dfc6c3550ba90632daa"><div class="ttname"><a href="namespacedaw_1_1tuple.html#a7405b3991a831dfc6c3550ba90632daa">daw::tuple::max</a></div><div class="ttdeci">constexpr auto max(std::tuple&lt; Ts... &gt; const &amp;a, std::tuple&lt; Ts... &gt; const &amp;b)</div><div class="ttdef"><b>Definition</b> <a href="daw__tuple__helper_8h_source.html#l00385">daw_tuple_helper.h:385</a></div></div>
 <div class="ttc" id="anamespacedaw_html"><div class="ttname"><a href="namespacedaw.html">daw</a></div><div class="ttdoc">Provides structs for wrapping function pointers and callable objects to facilitate function overloadi...</div><div class="ttdef"><b>Definition</b> <a href="daw__algorithm__accumulate_8h_source.html#l00017">daw_algorithm_accumulate.h:17</a></div></div>
-<div class="ttc" id="astructdaw_1_1numeric__limits_html"><div class="ttname"><a href="structdaw_1_1numeric__limits.html">daw::numeric_limits</a></div><div class="ttdef"><b>Definition</b> <a href="#l00015">daw_numeric_limits.h:15</a></div></div>
+<div class="ttc" id="anamespacedaw_html_a6d7e33166e2760f57bfa592493f44d2b"><div class="ttname"><a href="namespacedaw.html#a6d7e33166e2760f57bfa592493f44d2b">daw::max_digits10</a></div><div class="ttdeci">constexpr auto max_digits10</div><div class="ttdef"><b>Definition</b> <a href="daw__arith__traits_8h_source.html#l00321">daw_arith_traits.h:321</a></div></div>
+<div class="ttc" id="anamespacedaw_html_a84d4ae14cd6b02e330ff4ebb7db2114d"><div class="ttname"><a href="namespacedaw.html#a84d4ae14cd6b02e330ff4ebb7db2114d">daw::digits10</a></div><div class="ttdeci">constexpr auto digits10</div><div class="ttdef"><b>Definition</b> <a href="daw__arith__traits_8h_source.html#l00324">daw_arith_traits.h:324</a></div></div>
+<div class="ttc" id="anamespacedaw_html_a8fd3b7e945cffaf0308329bf917e2510"><div class="ttname"><a href="namespacedaw.html#a8fd3b7e945cffaf0308329bf917e2510">daw::is_signed</a></div><div class="ttdeci">std::bool_constant&lt; is_signed_v&lt; T &gt; &gt; is_signed</div><div class="ttdef"><b>Definition</b> <a href="daw__arith__traits_8h_source.html#l00066">daw_arith_traits.h:66</a></div></div>
+<div class="ttc" id="anamespacedaw_html_ac0c6c68adc5ad9c58bfdf5131098ed39"><div class="ttname"><a href="namespacedaw.html#ac0c6c68adc5ad9c58bfdf5131098ed39">daw::digits</a></div><div class="ttdeci">constexpr auto digits</div><div class="ttdef"><b>Definition</b> <a href="daw__arith__traits_8h_source.html#l00327">daw_arith_traits.h:327</a></div></div>
+<div class="ttc" id="astructdaw_1_1numeric__limits_html"><div class="ttname"><a href="structdaw_1_1numeric__limits.html">daw::numeric_limits</a></div><div class="ttdef"><b>Definition</b> <a href="#l00016">daw_numeric_limits.h:16</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
