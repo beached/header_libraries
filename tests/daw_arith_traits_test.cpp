@@ -55,7 +55,9 @@ namespace float128_test {
 } // namespace float128_test
 #endif
 
-#if defined( DAW_HAS_INT128 ) and not defined( DAW_HAS_MSVC )
+// daw::numeric_limits<__int128> is specialized whenever the compiler has
+// __int128, clang-cl x64 included
+#if defined( DAW_HAS_INT128_NUMERIC_LIMITS )
 namespace int128_test {
 	__extension__ typedef __int128 i128;
 	__extension__ typedef unsigned __int128 u128;

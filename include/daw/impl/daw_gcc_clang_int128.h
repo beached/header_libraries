@@ -10,6 +10,7 @@
 
 #include "daw/ciso646.h"
 #include "daw/daw_bit_count.h"
+#include "daw/daw_cpp_feature_check.h"
 #include "daw/impl/daw_int128_check.h"
 #include "daw/impl/daw_numeric_limits.h"
 
@@ -17,14 +18,21 @@
 #include <limits>
 #include <type_traits>
 
-#if defined( DAW_HAS_INT128 ) and not defined( DAW_HAS_MSVC )
+// numeric_limits for __int128 are provided whenever the compiler has the type,
+// including clang-cl x64 where daw::int128_t is MSVC's std::_Signed128 as the
+// MSVC runtime lacks the 128 bit division helpers.  The limits need no runtime
+// support
+#if not defined( DAW_NO_INT128 ) and defined( __SIZEOF_INT128__ )
+#define DAW_HAS_INT128_NUMERIC_LIMITS
 #if defined( DAW_HAS_GCC_LIKE )
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 namespace daw {
+#if defined( DAW_HAS_INT128 ) and not defined( DAW_HAS_MSVC )
 	using int128_t = __int128;
 	using uint128_t = __uint128_t;
+#endif
 	namespace numeric_limits_impl {
 		/// @brief numeric_limits for __int128 when the std library does not
 		/// provide them, e.g. libstdc++ in strict modes
