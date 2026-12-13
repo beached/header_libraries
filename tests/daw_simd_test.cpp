@@ -282,9 +282,9 @@ namespace {
 				daw_ensure_error( true, "vec128 is_zero false for zero" );
 			}
 			for( std::size_t i = 0; i < z.size( ); ++i ) {
-				for( unsigned char const b : { 0x01, 0x80, 0xFF } ) {
+				for( unsigned const b : { 0x01U, 0x80U, 0xFFU } ) {
 					z.fill( 0 );
-					z[i] = b;
+					z[i] = static_cast<unsigned char>( b );
 					if( v8::load( z.data( ) ).is_zero( ) or
 					    v16::load( z.data( ) ).is_zero( ) or
 					    v32::load( z.data( ) ).is_zero( ) ) {
