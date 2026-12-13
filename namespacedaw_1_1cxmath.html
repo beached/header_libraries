@@ -130,11 +130,11 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8d93d8609e32716a9784d441157a8e8 template"><td class="memItemLeft" align="right" valign="top">constexpr std::optional&lt; std::int32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8d93d8609e32716a9784d441157a8e8">intxp</a> (Real f) noexcept</td></tr>
 <tr class="memitem:a8b600e11807532b7ba2c42a8244e3f35" id="r_a8b600e11807532b7ba2c42a8244e3f35"><td class="memTemplParams" colspan="2">template&lt;typename Integer, std::enable_if_t&lt; std::is_integral_v&lt; Integer &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
 <tr class="memitem:a8b600e11807532b7ba2c42a8244e3f35 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b600e11807532b7ba2c42a8244e3f35">is_even</a> (Integer i) noexcept</td></tr>
-<tr class="memitem:afa07f7338b127935d2100d4c32734323" id="r_afa07f7338b127935d2100d4c32734323"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
+<tr class="memitem:afa07f7338b127935d2100d4c32734323" id="r_afa07f7338b127935d2100d4c32734323"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
 <tr class="memitem:afa07f7338b127935d2100d4c32734323 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa07f7338b127935d2100d4c32734323">is_finite</a> (Real r)</td></tr>
-<tr class="memitem:a7a0a9e8132ff7a6968fe81e7ff3761d3" id="r_a7a0a9e8132ff7a6968fe81e7ff3761d3"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
+<tr class="memitem:a7a0a9e8132ff7a6968fe81e7ff3761d3" id="r_a7a0a9e8132ff7a6968fe81e7ff3761d3"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
 <tr class="memitem:a7a0a9e8132ff7a6968fe81e7ff3761d3 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a0a9e8132ff7a6968fe81e7ff3761d3">is_inf</a> (Real r)</td></tr>
-<tr class="memitem:a2c3b33f732d70778765c63e19a23e1f6" id="r_a2c3b33f732d70778765c63e19a23e1f6"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
+<tr class="memitem:a2c3b33f732d70778765c63e19a23e1f6" id="r_a2c3b33f732d70778765c63e19a23e1f6"><td class="memTemplParams" colspan="2">template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
 <tr class="memitem:a2c3b33f732d70778765c63e19a23e1f6 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3b33f732d70778765c63e19a23e1f6">is_nan</a> (Real r)</td></tr>
 <tr class="memitem:a14e19e600c8bb8ac1ebb24938b84c063" id="r_a14e19e600c8bb8ac1ebb24938b84c063"><td class="memTemplParams" colspan="2">template&lt;typename Integer, std::enable_if_t&lt; std::is_integral_v&lt; Integer &gt;, std::nullptr_t &gt; = nullptr&gt; </td></tr>
 <tr class="memitem:a14e19e600c8bb8ac1ebb24938b84c063 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14e19e600c8bb8ac1ebb24938b84c063">is_odd</a> (Integer i) noexcept</td></tr>
@@ -246,7 +246,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01039">1039</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01064">1064</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -288,7 +288,7 @@ template&lt;typename Integer&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>x with lowest set bit unset </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01503">1503</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01541">1541</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -321,7 +321,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01157">1157</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01182">1182</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -348,7 +348,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01395">1395</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01433">1433</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -375,7 +375,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00577">577</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00596">596</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -402,7 +402,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00582">582</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00601">601</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -429,7 +429,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00540">540</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00559">559</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -456,7 +456,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00712">712</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00731">731</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -483,7 +483,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00716">716</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00735">735</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -510,7 +510,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01015">1015</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01040">1040</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -537,7 +537,7 @@ template&lt;typename Number, typename Number2&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01007">1007</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01032">1032</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -566,7 +566,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00972">972</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00991">991</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -593,7 +593,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01011">1011</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01036">1036</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -620,7 +620,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00804">804</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00823">823</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -649,7 +649,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_same_v&lt; Real, float &
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00743">743</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00762">762</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -678,7 +678,7 @@ template&lt;typename Integer, std::enable_if_t&lt; std::is_integral_v&lt; Intege
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01032">1032</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01057">1057</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -688,7 +688,7 @@ template&lt;typename Integer, std::enable_if_t&lt; std::is_integral_v&lt; Intege
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
+template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -707,7 +707,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01269">1269</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01303">1303</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -717,7 +717,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
+template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -736,7 +736,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01250">1250</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01276">1276</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -746,7 +746,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
+template&lt;typename Real, std::enable_if_t&lt; cxmath_impl::is_cx_float_v&lt; Real &gt;, std::nullptr_t &gt; = nullptr&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -765,7 +765,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00979">979</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00999">999</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -794,7 +794,7 @@ template&lt;typename Integer, std::enable_if_t&lt; std::is_integral_v&lt; Intege
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01025">1025</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01050">1050</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -823,7 +823,7 @@ template&lt;typename Integer&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01335">1335</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01373">1373</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -856,7 +856,7 @@ template&lt;typename Number, std::enable_if_t&lt; <a class="el" href="namespaced
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00723">723</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00742">742</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -883,7 +883,7 @@ template&lt;typename Number, std::enable_if_t&lt; <a class="el" href="namespaced
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01019">1019</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01044">1044</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -912,7 +912,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00789">789</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00808">808</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -945,7 +945,7 @@ template&lt;typename Arithmetic, typename Unsigned&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00465">465</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00484">484</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -966,7 +966,7 @@ template&lt;typename Unsigned&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01292">1292</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01330">1330</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -999,7 +999,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00812">812</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00831">831</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1028,7 +1028,7 @@ template&lt;typename Number, <a class="el" href="namespacedaw.html#a80fc2b8c642d
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01187">1187</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01212">1212</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1057,7 +1057,7 @@ template&lt;typename Number, <a class="el" href="namespacedaw.html#a80fc2b8c642d
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01193">1193</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01218">1218</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1086,7 +1086,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01118">1118</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01143">1143</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1115,7 +1115,7 @@ template&lt;typename Real, std::enable_if_t&lt; std::is_floating_point_v&lt; Rea
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01081">1081</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01106">1106</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1144,7 +1144,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01370">1370</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01408">1408</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1173,7 +1173,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01363">1363</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01401">1401</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1198,7 +1198,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01427">1427</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01465">1465</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1222,7 +1222,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01474">1474</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01512">1512</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1246,7 +1246,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01496">1496</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01534">1534</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1270,7 +1270,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01463">1463</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01501">1501</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1294,7 +1294,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01485">1485</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01523">1523</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1318,7 +1318,7 @@ template&lt;typename..., typename Integer, std::enable_if_t&lt; std::is_integral
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01438">1438</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01476">1476</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1344,7 +1344,7 @@ template&lt;int32_t exp&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00458">458</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00477">477</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1370,7 +1370,7 @@ template&lt;int32_t exp&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00452">452</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00471">471</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1396,7 +1396,7 @@ template&lt;int32_t exp&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00455">455</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00474">474</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1422,7 +1422,7 @@ template&lt;int32_t exp&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00449">449</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00468">468</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1448,7 +1448,7 @@ template&lt;size_t exp&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00461">461</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00480">480</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1492,7 +1492,7 @@ template&lt;size_t exp&gt; </div>
 <div class="line">    1&#39;000&#39;000&#39;000&#39;000&#39;000&#39;000ull,</div>
 <div class="line">    10&#39;000&#39;000&#39;000&#39;000&#39;000&#39;000ull }</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01374">1374</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l01412">1412</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1521,7 +1521,7 @@ template&lt;typename Float&gt; </div>
 <div class="line">    <a class="code hl_function" href="namespacedaw.html#a65bf5a1765ba53eb2b7f675ce639747a">as&lt;Float&gt;</a>( 0.7071067811865475244008443621048490392848359376884740L )</div>
 <div class="ttc" id="anamespacedaw_html_a65bf5a1765ba53eb2b7f675ce639747a"><div class="ttname"><a href="namespacedaw.html#a65bf5a1765ba53eb2b7f675ce639747a">daw::as</a></div><div class="ttdeci">DAW_ATTRIB_INLINE constexpr auto as(From &amp;&amp;from) -&gt; decltype(static_cast&lt; To &gt;(DAW_FWD(from)))</div><div class="ttdef"><b>Definition</b> <a href="daw__as_8h_source.html#l00016">daw_as.h:16</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00294">294</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00313">313</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
@@ -1549,7 +1549,7 @@ template&lt;typename Float&gt; </div>
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
 <div class="line">    <a class="code hl_function" href="namespacedaw.html#a65bf5a1765ba53eb2b7f675ce639747a">as&lt;Float&gt;</a>( 1.4142135623730950488016887242096980785696718753769480L )</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00290">290</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="daw__cxmath_8h_source.html#l00309">309</a> of file <a class="el" href="daw__cxmath_8h_source.html">daw_cxmath.h</a>.</p>
 
 </div>
 </div>
