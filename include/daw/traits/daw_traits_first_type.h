@@ -12,11 +12,15 @@
 
 namespace daw::traits {
 #if defined( DAW_CPP26_PACK_INDEXING )
+#if defined( __clang__ )
 	_Pragma( "clang diagnostic push" );
 	_Pragma( "clang diagnostic ignored \"-Wc++26-extensions\"" );
+#endif
 	template<typename... Ts>
 	using first_type = Ts...[0];
+#if defined( __clang__ )
 	_Pragma( "clang diagnostic pop" );
+#endif
 #else
 	namespace traits_details {
 		template<typename T, typename...>
