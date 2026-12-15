@@ -1278,13 +1278,13 @@ namespace daw::cxmath {
 #if defined( DAW_CX_BIT_CAST )
 			return fp_classify( r ) == fp_classes::infinity;
 #else
-			return ( r == daw::numeric_limits<Real>::infinity( ) ) |
+			return ( r == daw::numeric_limits<Real>::infinity( ) ) or
 			       ( r == -daw::numeric_limits<Real>::infinity( ) );
 #endif
 		} else {
 			// No bit layout here for Real.  Comparisons, unlike inf - inf, stay
 			// constant expressions
-			return ( r == daw::numeric_limits<Real>::infinity( ) ) |
+			return ( r == daw::numeric_limits<Real>::infinity( ) ) or
 			       ( r == -daw::numeric_limits<Real>::infinity( ) );
 		}
 	}
