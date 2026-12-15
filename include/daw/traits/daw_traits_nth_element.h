@@ -23,11 +23,15 @@
 namespace daw::traits {
 #if defined( DAW_CPP26_PACK_INDEXING )
 	// clang-format off
+#if defined( __clang__ )
 	_Pragma( "clang diagnostic push" );
 	_Pragma( "clang diagnostic ignored \"-Wc++26-extensions\"" );
+#endif
 	template<std::size_t Idx, typename...Ts>
   using nth_element = Ts...[Idx];
+#if defined( __clang__ )
 	_Pragma( "clang diagnostic pop" );
+#endif
 	// clang-format on
 #elif DAW_HAS_BUILTIN( __type_pack_element )
 	template<std::size_t I, typename... Ts>
