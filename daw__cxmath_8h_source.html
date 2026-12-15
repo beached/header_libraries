@@ -1407,13 +1407,13 @@ $(function() {
 <div class="line"><a id="l01278" name="l01278"></a><span class="lineno"> 1278</span><span class="preprocessor">#if defined( DAW_CX_BIT_CAST )</span></div>
 <div class="line"><a id="l01279" name="l01279"></a><span class="lineno"> 1279</span>      <span class="keywordflow">return</span> <a class="code hl_function" href="namespacedaw_1_1cxmath.html#a7e0b8ff4e02a9474063f21cc2980a8fa">fp_classify</a>( r ) == <a class="code hl_enumvalue" href="namespacedaw_1_1cxmath.html#a1fbf2614ecb56c28c2e46b2b682dd778af2fdee93271556e428dd9507b3da7235">fp_classes::infinity</a>;</div>
 <div class="line"><a id="l01280" name="l01280"></a><span class="lineno"> 1280</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l01281" name="l01281"></a><span class="lineno"> 1281</span>      <span class="keywordflow">return</span> ( r == <a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) ) |</div>
+<div class="line"><a id="l01281" name="l01281"></a><span class="lineno"> 1281</span>      <span class="keywordflow">return</span> ( r == <a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) ) or</div>
 <div class="line"><a id="l01282" name="l01282"></a><span class="lineno"> 1282</span>             ( r == -<a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) );</div>
 <div class="line"><a id="l01283" name="l01283"></a><span class="lineno"> 1283</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01284" name="l01284"></a><span class="lineno"> 1284</span>    } <span class="keywordflow">else</span> {</div>
 <div class="line"><a id="l01285" name="l01285"></a><span class="lineno"> 1285</span>      <span class="comment">// No bit layout here for Real.  Comparisons, unlike inf - inf, stay</span></div>
 <div class="line"><a id="l01286" name="l01286"></a><span class="lineno"> 1286</span>      <span class="comment">// constant expressions</span></div>
-<div class="line"><a id="l01287" name="l01287"></a><span class="lineno"> 1287</span>      <span class="keywordflow">return</span> ( r == <a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) ) |</div>
+<div class="line"><a id="l01287" name="l01287"></a><span class="lineno"> 1287</span>      <span class="keywordflow">return</span> ( r == <a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) ) or</div>
 <div class="line"><a id="l01288" name="l01288"></a><span class="lineno"> 1288</span>             ( r == -<a class="code hl_struct" href="structdaw_1_1numeric__limits.html">daw::numeric_limits&lt;Real&gt;::infinity</a>( ) );</div>
 <div class="line"><a id="l01289" name="l01289"></a><span class="lineno"> 1289</span>    }</div>
 <div class="line"><a id="l01290" name="l01290"></a><span class="lineno"> 1290</span>  }</div>
