@@ -8,8 +8,8 @@
 // Checks the operations daw::simd_impl adds to the SIMD backends against
 // scalar references: compress_bits, prefix_xor and flatten_bits, whichever
 // instruction implements them, mask compression/decompression, packing the
-// masks of a 64 byte block, lookup16 on every byte value, and the vec128
-// arithmetic.
+// masks of a 64 byte block, lookup16 on every byte value, the vec byte
+// operations (^, shr, sub_sat, prev, is_zero), and the vec128 arithmetic.
 
 
 #include "daw/simd/daw_simd.h"
@@ -405,6 +405,89 @@ namespace {
 			}
 		}
 	}
+
+	/// Every lane of result equals expected[lane]
+	template<typename Simd>
+	void check_lanes( Simd result, unsigned char const *expected,
+	                  char const *what ) {
+		for( std::size_t lane = 0; lane < Simd::size( ); ++lane ) {
+			auto const matches =
+			  ( result == Simd( static_cast<typename Simd::value_type>(
+			                expected[lane] ) ) )
+			    .to_ullong( );
+			if( ( ( matches >> lane ) & 1U ) == 0 ) {
+				daw_ensure_error( true, std::string( what ) + " differs in lane " +
+				                          std::to_string( lane ) );
+			}
+		}
+	}
+
+	template<unsigned N, typename Simd>
+	void check_shr_prev( Simd current, Simd previous, unsigned char const *cur,
+	                     unsigned char const *prv ) {
+		constexpr std::size_t lanes = Simd::size( );
+		unsigned char expected[lanes];
+		if constexpr( N < 8 ) {
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( cur[n] >> N );
+			}
+			check_lanes( current.template shr<N>( ), expected, "shr" );
+		}
+		for( std::size_t n = 0; n < lanes; ++n ) {
+			expected[n] = n >= N ? cur[n - N] : prv[lanes - N + n];
+		}
+		check_lanes( current.template prev<N>( previous ), expected, "prev" );
+		if constexpr( N + 1 < 16 ) {
+			check_shr_prev<N + 1>( current, previous, cur, prv );
+		}
+	}
+
+	template<typename Rng>
+	void check_vec_ops( Rng &rng ) {
+		using simd_type = daw::simd::vec<unsigned char>;
+		constexpr std::size_t lanes = simd_type::size( );
+		auto byte = std::uniform_int_distribution<int>( 0, 255 );
+		auto small = std::uniform_int_distribution<int>( 0, 3 );
+		for( int iter = 0; iter < 20'000; ++iter ) {
+			unsigned char a[lanes];
+			unsigned char b[lanes];
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				// Mix in values near each other so sub_sat hits zero and not
+				a[n] = static_cast<unsigned char>( byte( rng ) );
+				b[n] = small( rng ) == 0 ? static_cast<unsigned char>( a[n] - small( rng ) )
+				                         : static_cast<unsigned char>( byte( rng ) );
+			}
+			auto const va =
+			  daw::simd::unchecked_load<simd_type>( daw::span<unsigned char const>( a, lanes ) );
+			auto const vb =
+			  daw::simd::unchecked_load<simd_type>( daw::span<unsigned char const>( b, lanes ) );
+			unsigned char expected[lanes];
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( a[n] ^ b[n] );
+			}
+			check_lanes( va ^ vb, expected, "operator^" );
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( a[n] > b[n] ? a[n] - b[n] : 0 );
+			}
+			check_lanes( sub_sat( va, vb ), expected, "sub_sat" );
+			check_shr_prev<1>( va, vb, a, b );
+
+			// is_zero with one lane set
+			auto const lane = static_cast<std::size_t>( byte( rng ) ) % lanes;
+			unsigned char z[lanes] = { };
+			if( not daw::simd::unchecked_load<simd_type>(
+			          daw::span<unsigned char const>( z, lanes ) )
+			          .is_zero( ) ) {
+				daw_ensure_error( true, "is_zero false for zero" );
+			}
+			z[lane] = static_cast<unsigned char>( 1U << ( iter % 8 ) );
+			if( daw::simd::unchecked_load<simd_type>(
+			      daw::span<unsigned char const>( z, lanes ) )
+			      .is_zero( ) ) {
+				daw_ensure_error( true, "is_zero true for non zero" );
+			}
+		}
+	}
 } // namespace
 
 int main( ) {
@@ -414,6 +497,7 @@ int main( ) {
 	check_mask_conversion( rng );
 	check_pack_masks( rng );
 	check_lookup16( rng );
+	check_vec_ops( rng );
 	check_vec128( rng );
 }
 #else

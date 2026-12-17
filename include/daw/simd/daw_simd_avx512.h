@@ -210,6 +210,43 @@ namespace daw::simd_impl::avx512 {
 			return vec( _mm512_and_si512( lhs.m_value, rhs.m_value ) );
 		}
 
+		[[nodiscard]] friend vec operator^( vec lhs, vec rhs ) noexcept {
+			return vec( _mm512_xor_si512( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Each lane shifted right by N bits, zeros shifted in
+		template<unsigned N>
+		[[nodiscard]] vec shr( ) const noexcept {
+			static_assert( N > 0 and N < 8 );
+			return vec( _mm512_and_si512( _mm512_srli_epi16( m_value, N ),
+			                         _mm512_set1_epi8( static_cast<char>( 0xFFU >> N ) ) ) );
+		}
+
+		/// Unsigned saturating subtraction, lanes below zero are zero
+		[[nodiscard]] friend vec sub_sat( vec lhs, vec rhs ) noexcept {
+			return vec( _mm512_subs_epu8( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Lane n is lane n - N of the concatenation previous:*this, the
+		/// lanes before n = N come from the end of previous.  Used to look
+		/// back across the start of a block
+		template<unsigned N>
+		[[nodiscard]] vec prev( vec previous ) const noexcept {
+			static_assert( N > 0 and N < 16 );
+			// Lane n of shifted is lane n - 16 of previous:current, which puts
+			// the 16 bytes each 128-bit lane needs from before it beside it
+			auto const shifted = _mm512_permutex2var_epi64(
+			  previous.m_value,
+			  _mm512_set_epi64( 13, 12, 11, 10, 9, 8, 7, 6 ),
+			  m_value );
+			return vec( _mm512_alignr_epi8( m_value, shifted, 16 - N ) );
+		}
+
+		/// True when every lane is zero
+		[[nodiscard]] bool is_zero( ) const noexcept {
+			return _mm512_test_epi8_mask( m_value, m_value ) == 0;
+		}
+
 		/// Lane n is table[lane n & 0x0F], see daw::simd_impl::lookup16
 		[[nodiscard]] vec lookup16( value_type const *table ) const noexcept {
 			auto const indices =

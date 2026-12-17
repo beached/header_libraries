@@ -187,6 +187,37 @@ namespace daw::simd_impl::neon {
 			return vec( vandq_u8( lhs.m_value, rhs.m_value ) );
 		}
 
+		[[nodiscard]] friend vec operator^( vec lhs, vec rhs ) noexcept {
+			return vec( veorq_u8( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Each lane shifted right by N bits, zeros shifted in
+		template<unsigned N>
+		[[nodiscard]] vec shr( ) const noexcept {
+			static_assert( N > 0 and N < 8 );
+			return vec( vshrq_n_u8( m_value, N ) );
+		}
+
+		/// Unsigned saturating subtraction, lanes below zero are zero
+		[[nodiscard]] friend vec sub_sat( vec lhs, vec rhs ) noexcept {
+			return vec( vqsubq_u8( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Lane n is lane n - N of the concatenation previous:*this, the
+		/// lanes before n = N come from the end of previous.  Used to look
+		/// back across the start of a block
+		template<unsigned N>
+		[[nodiscard]] vec prev( vec previous ) const noexcept {
+			static_assert( N > 0 and N < 16 );
+			return vec( vextq_u8( previous.m_value, m_value, 16 - N ) );
+		}
+
+		/// True when every lane is zero
+		[[nodiscard]] bool is_zero( ) const noexcept {
+			return ( vgetq_lane_u64( vreinterpretq_u64_u8( m_value ), 0 ) |
+			         vgetq_lane_u64( vreinterpretq_u64_u8( m_value ), 1 ) ) == 0;
+		}
+
 		/// Lane n is table[lane n & 0x0F], see daw::simd_impl::lookup16
 		[[nodiscard]] vec lookup16( value_type const *table ) const noexcept {
 			auto const indices = vandq_u8( m_value, vdupq_n_u8( 0x0F ) );

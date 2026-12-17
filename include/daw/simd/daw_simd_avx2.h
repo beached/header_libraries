@@ -150,6 +150,41 @@ namespace daw::simd_impl::avx2 {
 			return vec( _mm256_and_si256( lhs.m_value, rhs.m_value ) );
 		}
 
+		[[nodiscard]] friend vec operator^( vec lhs, vec rhs ) noexcept {
+			return vec( _mm256_xor_si256( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Each lane shifted right by N bits, zeros shifted in
+		template<unsigned N>
+		[[nodiscard]] vec shr( ) const noexcept {
+			static_assert( N > 0 and N < 8 );
+			return vec( _mm256_and_si256( _mm256_srli_epi16( m_value, N ),
+			                         _mm256_set1_epi8( static_cast<char>( 0xFFU >> N ) ) ) );
+		}
+
+		/// Unsigned saturating subtraction, lanes below zero are zero
+		[[nodiscard]] friend vec sub_sat( vec lhs, vec rhs ) noexcept {
+			return vec( _mm256_subs_epu8( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Lane n is lane n - N of the concatenation previous:*this, the
+		/// lanes before n = N come from the end of previous.  Used to look
+		/// back across the start of a block
+		template<unsigned N>
+		[[nodiscard]] vec prev( vec previous ) const noexcept {
+			static_assert( N > 0 and N < 16 );
+			// The high half of previous and the low half of this, so each
+			// 128-bit lane has the 16 bytes before it beside it
+			auto const shifted =
+			  _mm256_permute2x128_si256( previous.m_value, m_value, 0x21 );
+			return vec( _mm256_alignr_epi8( m_value, shifted, 16 - N ) );
+		}
+
+		/// True when every lane is zero
+		[[nodiscard]] bool is_zero( ) const noexcept {
+			return _mm256_testz_si256( m_value, m_value ) != 0;
+		}
+
 		/// Lane n is table[lane n & 0x0F], see daw::simd_impl::lookup16
 		[[nodiscard]] vec lookup16( value_type const *table ) const noexcept {
 			auto const indices =
