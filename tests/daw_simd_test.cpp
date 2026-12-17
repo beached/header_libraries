@@ -15,11 +15,13 @@
 #include "daw/simd/daw_simd.h"
 #include "daw/daw_ensure_error.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <iterator>
 #include <random>
 #include <string>
 #include <utility>
@@ -471,6 +473,24 @@ namespace {
 			}
 			check_lanes( sub_sat( va, vb ), expected, "sub_sat" );
 			check_shr_prev<1>( va, vb, a, b );
+
+			// unchecked_store writes every lane, at any alignment, and nothing
+			// around them
+			{
+				constexpr unsigned char guard = 0xA5U;
+				unsigned char out[lanes * 3];
+				std::fill( std::begin( out ), std::end( out ), guard );
+				auto const offset = static_cast<std::size_t>( iter ) % lanes + 1U;
+				daw::simd::unchecked_store( out + offset, va );
+				for( std::size_t n = 0; n < sizeof( out ); ++n ) {
+					auto const in_store = n >= offset and n < offset + lanes;
+					auto const expected_byte = in_store ? a[n - offset] : guard;
+					if( out[n] != expected_byte ) {
+						daw_ensure_error( true, "unchecked_store differs at byte " +
+						                          std::to_string( n ) );
+					}
+				}
+			}
 
 			// is_zero with one lane set
 			auto const lane = static_cast<std::size_t>( byte( rng ) ) % lanes;

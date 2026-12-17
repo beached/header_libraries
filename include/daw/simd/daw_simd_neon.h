@@ -150,6 +150,9 @@ namespace daw::simd_impl::neon {
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd unchecked_load( Range values, Flag );
 
+		template<typename U, std::size_t N>
+		friend void unchecked_store( void *dst, vec<U, N> const &value );
+
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd partial_load( Range values, Flag );
 
@@ -254,6 +257,12 @@ namespace daw::simd_impl::neon {
 		}
 #endif
 		return Simd( vld1q_u8( ptr ) );
+	}
+
+	/// Store all of the lanes of value to dst, which need not be aligned
+	template<typename U, std::size_t N>
+	inline void unchecked_store( void *dst, vec<U, N> const &value ) {
+		vst1q_u8( reinterpret_cast<std::uint8_t *>( dst ), value.m_value );
 	}
 
 	template<typename Simd, typename Range, typename Flag = flag_default_t>

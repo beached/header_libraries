@@ -171,6 +171,9 @@ namespace daw::simd_impl::avx512 {
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd unchecked_load( Range values, Flag );
 
+		template<typename U, std::size_t N>
+		friend void unchecked_store( void *dst, vec<U, N> const &value );
+
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd partial_load( Range values, Flag );
 
@@ -276,6 +279,12 @@ namespace daw::simd_impl::avx512 {
 		} else {
 			return Simd( _mm512_loadu_si512( ptr ) );
 		}
+	}
+
+	/// Store all of the lanes of value to dst, which need not be aligned
+	template<typename U, std::size_t N>
+	inline void unchecked_store( void *dst, vec<U, N> const &value ) {
+		_mm512_storeu_si512( dst, value.m_value );
 	}
 
 	template<typename Simd, typename Range, typename Flag = flag_default_t>
