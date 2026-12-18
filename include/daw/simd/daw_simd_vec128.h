@@ -47,6 +47,15 @@ namespace daw::simd_impl {
 		DAW_ATTRIB_INLINE explicit vec128( native_t value ) noexcept
 		  : m_value( value ) {}
 
+		/// Builds another lane width from a native value.  The friend functions
+		/// below go through this: friendship with vec128<U> covers this class's
+		/// members, not its friends (MSVC enforces that)
+		template<typename U>
+		[[nodiscard]] DAW_ATTRIB_INLINE static vec128<U>
+		make( native_t value ) noexcept {
+			return vec128<U>( value );
+		}
+
 #if defined( DAW_HAS_NEON_SIMD )
 		[[nodiscard]] DAW_ATTRIB_INLINE uint16x8_t u16( ) const noexcept {
 			return vreinterpretq_u16_u8( m_value );
@@ -235,9 +244,9 @@ namespace daw::simd_impl {
 				auto const hi =
 				  vmull_u8( vget_high_u8( v.m_value ), vget_high_u8( w.m_value ) );
 #if defined( __aarch64__ )
-				return vec128<widened_t>( vreinterpretq_u8_u16( vpaddq_u16( lo, hi ) ) );
+				return make<widened_t>( vreinterpretq_u8_u16( vpaddq_u16( lo, hi ) ) );
 #else
-				return vec128<widened_t>( vreinterpretq_u8_u16(
+				return make<widened_t>( vreinterpretq_u8_u16(
 				  vcombine_u16( vpadd_u16( vget_low_u16( lo ), vget_high_u16( lo ) ),
 				                vpadd_u16( vget_low_u16( hi ), vget_high_u16( hi ) ) ) ) );
 #endif
@@ -247,9 +256,9 @@ namespace daw::simd_impl {
 				auto const hi =
 				  vmull_u16( vget_high_u16( v.u16( ) ), vget_high_u16( w.u16( ) ) );
 #if defined( __aarch64__ )
-				return vec128<widened_t>( vreinterpretq_u8_u32( vpaddq_u32( lo, hi ) ) );
+				return make<widened_t>( vreinterpretq_u8_u32( vpaddq_u32( lo, hi ) ) );
 #else
-				return vec128<widened_t>( vreinterpretq_u8_u32(
+				return make<widened_t>( vreinterpretq_u8_u32(
 				  vcombine_u32( vpadd_u32( vget_low_u32( lo ), vget_high_u32( lo ) ),
 				                vpadd_u32( vget_low_u32( hi ), vget_high_u32( hi ) ) ) ) );
 #endif
@@ -258,10 +267,10 @@ namespace daw::simd_impl {
 			if constexpr( sizeof( T ) == 1 ) {
 				// The weights are signed and the sums saturate, equal under the
 				// precondition
-				return vec128<widened_t>( _mm_maddubs_epi16( v.m_value, w.m_value ) );
+				return make<widened_t>( _mm_maddubs_epi16( v.m_value, w.m_value ) );
 			} else {
 				// Signed 16 bit lanes, equal under the precondition
-				return vec128<widened_t>( _mm_madd_epi16( v.m_value, w.m_value ) );
+				return make<widened_t>( _mm_madd_epi16( v.m_value, w.m_value ) );
 			}
 #endif
 		}
@@ -273,10 +282,10 @@ namespace daw::simd_impl {
 			static_assert( sizeof( T ) == 4, "pack narrows 32 bit lanes" );
 #if defined( DAW_HAS_NEON_SIMD )
 			auto const narrow = vqmovn_u32( v.u32( ) );
-			return vec128<std::uint16_t>(
+			return make<std::uint16_t>(
 			  vreinterpretq_u8_u16( vcombine_u16( narrow, narrow ) ) );
 #else
-			return vec128<std::uint16_t>( _mm_packus_epi32( v.m_value, v.m_value ) );
+			return make<std::uint16_t>( _mm_packus_epi32( v.m_value, v.m_value ) );
 #endif
 		}
 
