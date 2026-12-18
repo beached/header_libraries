@@ -299,20 +299,20 @@ namespace daw::simd_impl {
 	load_aligned_block( std::uintptr_t block_addr,
 	                    [[maybe_unused]] std::uintptr_t first_addr,
 	                    [[maybe_unused]] std::uintptr_t last_addr ) {
-		using value_t = typename Simd::value_type;
-		static_assert( sizeof( value_t ) == 1 );
+		using lane_t = typename Simd::value_type;
+		static_assert( sizeof( lane_t ) == 1 );
 		constexpr std::size_t block_size = Simd::size( );
 #if defined( DAW_SIMD_SAFE_ALIGNED_LOADS )
-		alignas( block_size ) value_t buff[block_size] = { };
+		alignas( block_size ) lane_t buff[block_size] = { };
 		auto const lo = block_addr < first_addr ? first_addr : block_addr;
 		auto const hi =
 		  last_addr < block_addr + block_size ? last_addr : block_addr + block_size;
 		std::memcpy( buff + ( lo - block_addr ),
 		             reinterpret_cast<void const *>( lo ),
 		             hi - lo );
-		value_t const *const ptr = buff;
+		lane_t const *const ptr = buff;
 #else
-		auto const *const ptr = reinterpret_cast<value_t const *>( block_addr );
+		auto const *const ptr = reinterpret_cast<lane_t const *>( block_addr );
 #endif
 		return daw::simd::unchecked_load<Simd>( daw::span( ptr, block_size ),
 		                                        daw::simd::flag_aligned );
