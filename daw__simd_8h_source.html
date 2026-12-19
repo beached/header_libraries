@@ -346,20 +346,20 @@ $(function() {
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>  load_aligned_block( std::uintptr_t block_addr,</div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                      [[maybe_unused]] std::uintptr_t first_addr,</div>
 <div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>                      [[maybe_unused]] std::uintptr_t last_addr ) {</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keyword">using </span>value_t = <span class="keyword">typename</span> Simd::value_type;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keyword">static_assert</span>( <span class="keyword">sizeof</span>( value_t ) == 1 );</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keyword">using </span>lane_t = <span class="keyword">typename</span> Simd::value_type;</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keyword">static_assert</span>( <span class="keyword">sizeof</span>( lane_t ) == 1 );</div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="keyword">constexpr</span> std::size_t block_size = Simd::size( );</div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span><span class="preprocessor">#if defined( DAW_SIMD_SAFE_ALIGNED_LOADS )</span></div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keyword">alignas</span>( block_size ) value_t buff[block_size] = { };</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keyword">alignas</span>( block_size ) lane_t buff[block_size] = { };</div>
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="keyword">auto</span> <span class="keyword">const</span> lo = block_addr &lt; first_addr ? first_addr : block_addr;</div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    <span class="keyword">auto</span> <span class="keyword">const</span> hi =</div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>      last_addr &lt; block_addr + block_size ? last_addr : block_addr + block_size;</div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    std::memcpy( buff + ( lo - block_addr ),</div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                 <span class="keyword">reinterpret_cast&lt;</span><span class="keywordtype">void</span> <span class="keyword">const </span>*<span class="keyword">&gt;</span>( lo ),</div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                 hi - lo );</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    value_t <span class="keyword">const</span> *<span class="keyword">const</span> ptr = buff;</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    lane_t <span class="keyword">const</span> *<span class="keyword">const</span> ptr = buff;</div>
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    <span class="keyword">auto</span> <span class="keyword">const</span> *<span class="keyword">const</span> ptr = <span class="keyword">reinterpret_cast&lt;</span>value_t <span class="keyword">const </span>*<span class="keyword">&gt;</span>( block_addr );</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    <span class="keyword">auto</span> <span class="keyword">const</span> *<span class="keyword">const</span> ptr = <span class="keyword">reinterpret_cast&lt;</span>lane_t <span class="keyword">const </span>*<span class="keyword">&gt;</span>( block_addr );</div>
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="keywordflow">return</span> daw::simd::unchecked_load&lt;Simd&gt;( <a class="code hl_function" href="namespacedaw.html#aa43a2846d37820591ab07de2f5c35e8f">daw::span</a>( ptr, block_size ),</div>
 <div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>                                            daw::simd::flag_aligned );</div>
