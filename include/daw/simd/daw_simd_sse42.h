@@ -109,6 +109,9 @@ namespace daw::simd_impl::sse42 {
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd unchecked_load( Range values, Flag );
 
+		template<typename U, std::size_t N>
+		friend void unchecked_store( void *dst, vec<U, N> const &value );
+
 		template<typename Simd, typename Range, typename Flag>
 		friend Simd partial_load( Range values, Flag );
 
@@ -156,6 +159,37 @@ namespace daw::simd_impl::sse42 {
 			return vec( _mm_and_si128( lhs.m_value, rhs.m_value ) );
 		}
 
+		[[nodiscard]] friend vec operator^( vec lhs, vec rhs ) noexcept {
+			return vec( _mm_xor_si128( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Each lane shifted right by N bits, zeros shifted in
+		template<unsigned N>
+		[[nodiscard]] vec shr( ) const noexcept {
+			static_assert( N > 0 and N < 8 );
+			return vec( _mm_and_si128( _mm_srli_epi16( m_value, N ),
+			                      _mm_set1_epi8( static_cast<char>( 0xFFU >> N ) ) ) );
+		}
+
+		/// Unsigned saturating subtraction, lanes below zero are zero
+		[[nodiscard]] friend vec sub_sat( vec lhs, vec rhs ) noexcept {
+			return vec( _mm_subs_epu8( lhs.m_value, rhs.m_value ) );
+		}
+
+		/// Lane n is lane n - N of the concatenation previous:*this, the
+		/// lanes before n = N come from the end of previous.  Used to look
+		/// back across the start of a block
+		template<unsigned N>
+		[[nodiscard]] vec prev( vec previous ) const noexcept {
+			static_assert( N > 0 and N < 16 );
+			return vec( _mm_alignr_epi8( m_value, previous.m_value, 16 - N ) );
+		}
+
+		/// True when every lane is zero
+		[[nodiscard]] bool is_zero( ) const noexcept {
+			return _mm_testz_si128( m_value, m_value ) != 0;
+		}
+
 		/// Lane n is table[lane n & 0x0F], see daw::simd_impl::lookup16
 		[[nodiscard]] vec lookup16( value_type const *table ) const noexcept {
 			auto const indices = _mm_and_si128( m_value, _mm_set1_epi8( 0x0F ) );
@@ -183,6 +217,12 @@ namespace daw::simd_impl::sse42 {
 		} else {
 			return Simd( _mm_loadu_si128( ptr ) );
 		}
+	}
+
+	/// Store all of the lanes of value to dst, which need not be aligned
+	template<typename U, std::size_t N>
+	inline void unchecked_store( void *dst, vec<U, N> const &value ) {
+		_mm_storeu_si128( reinterpret_cast<__m128i *>( dst ), value.m_value );
 	}
 
 	template<typename Simd, typename Range, typename Flag = flag_default_t>

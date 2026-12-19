@@ -8,18 +8,20 @@
 // Checks the operations daw::simd_impl adds to the SIMD backends against
 // scalar references: compress_bits, prefix_xor and flatten_bits, whichever
 // instruction implements them, mask compression/decompression, packing the
-// masks of a 64 byte block, lookup16 on every byte value, and the vec128
-// arithmetic.
+// masks of a 64 byte block, lookup16 on every byte value, the vec byte
+// operations (^, shr, sub_sat, prev, is_zero), and the vec128 arithmetic.
 
 
 #include "daw/simd/daw_simd.h"
 #include "daw/daw_ensure_error.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <iterator>
 #include <random>
 #include <string>
 #include <utility>
@@ -405,6 +407,107 @@ namespace {
 			}
 		}
 	}
+
+	/// Every lane of result equals expected[lane]
+	template<typename Simd>
+	void check_lanes( Simd result, unsigned char const *expected,
+	                  char const *what ) {
+		for( std::size_t lane = 0; lane < Simd::size( ); ++lane ) {
+			auto const matches =
+			  ( result == Simd( static_cast<typename Simd::value_type>(
+			                expected[lane] ) ) )
+			    .to_ullong( );
+			if( ( ( matches >> lane ) & 1U ) == 0 ) {
+				daw_ensure_error( true, std::string( what ) + " differs in lane " +
+				                          std::to_string( lane ) );
+			}
+		}
+	}
+
+	template<unsigned N, typename Simd>
+	void check_shr_prev( Simd current, Simd previous, unsigned char const *cur,
+	                     unsigned char const *prv ) {
+		constexpr std::size_t lanes = Simd::size( );
+		unsigned char expected[lanes];
+		if constexpr( N < 8 ) {
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( cur[n] >> N );
+			}
+			check_lanes( current.template shr<N>( ), expected, "shr" );
+		}
+		for( std::size_t n = 0; n < lanes; ++n ) {
+			expected[n] = n >= N ? cur[n - N] : prv[lanes - N + n];
+		}
+		check_lanes( current.template prev<N>( previous ), expected, "prev" );
+		if constexpr( N + 1 < 16 ) {
+			check_shr_prev<N + 1>( current, previous, cur, prv );
+		}
+	}
+
+	template<typename Rng>
+	void check_vec_ops( Rng &rng ) {
+		using simd_type = daw::simd::vec<unsigned char>;
+		constexpr std::size_t lanes = simd_type::size( );
+		auto byte = std::uniform_int_distribution<int>( 0, 255 );
+		auto small = std::uniform_int_distribution<int>( 0, 3 );
+		for( int iter = 0; iter < 20'000; ++iter ) {
+			unsigned char a[lanes];
+			unsigned char b[lanes];
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				// Mix in values near each other so sub_sat hits zero and not
+				a[n] = static_cast<unsigned char>( byte( rng ) );
+				b[n] = small( rng ) == 0 ? static_cast<unsigned char>( a[n] - small( rng ) )
+				                         : static_cast<unsigned char>( byte( rng ) );
+			}
+			auto const va =
+			  daw::simd::unchecked_load<simd_type>( daw::span<unsigned char const>( a, lanes ) );
+			auto const vb =
+			  daw::simd::unchecked_load<simd_type>( daw::span<unsigned char const>( b, lanes ) );
+			unsigned char expected[lanes];
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( a[n] ^ b[n] );
+			}
+			check_lanes( va ^ vb, expected, "operator^" );
+			for( std::size_t n = 0; n < lanes; ++n ) {
+				expected[n] = static_cast<unsigned char>( a[n] > b[n] ? a[n] - b[n] : 0 );
+			}
+			check_lanes( sub_sat( va, vb ), expected, "sub_sat" );
+			check_shr_prev<1>( va, vb, a, b );
+
+			// unchecked_store writes every lane, at any alignment, and nothing
+			// around them
+			{
+				constexpr unsigned char guard = 0xA5U;
+				unsigned char out[lanes * 3];
+				std::fill( std::begin( out ), std::end( out ), guard );
+				auto const offset = static_cast<std::size_t>( iter ) % lanes + 1U;
+				daw::simd::unchecked_store( out + offset, va );
+				for( std::size_t n = 0; n < sizeof( out ); ++n ) {
+					auto const in_store = n >= offset and n < offset + lanes;
+					auto const expected_byte = in_store ? a[n - offset] : guard;
+					if( out[n] != expected_byte ) {
+						daw_ensure_error( true, "unchecked_store differs at byte " +
+						                          std::to_string( n ) );
+					}
+				}
+			}
+
+			// is_zero with one lane set
+			auto const lane = static_cast<std::size_t>( byte( rng ) ) % lanes;
+			unsigned char z[lanes] = { };
+			if( not daw::simd::unchecked_load<simd_type>(
+			          daw::span<unsigned char const>( z, lanes ) )
+			          .is_zero( ) ) {
+				daw_ensure_error( true, "is_zero false for zero" );
+			}
+			z[lane] = static_cast<unsigned char>( 1U << ( iter % 8 ) );
+			if( daw::simd::unchecked_load<simd_type>(
+			      daw::span<unsigned char const>( z, lanes ) )
+			      .is_zero( ) ) {
+				daw_ensure_error( true, "is_zero true for non zero" );
+			}
+		}
+	}
 } // namespace
 
 int main( ) {
@@ -414,6 +517,7 @@ int main( ) {
 	check_mask_conversion( rng );
 	check_pack_masks( rng );
 	check_lookup16( rng );
+	check_vec_ops( rng );
 	check_vec128( rng );
 }
 #else
