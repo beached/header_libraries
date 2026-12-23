@@ -123,6 +123,51 @@ namespace {
 		}
 	}
 
+	void ensure_not_open( mapped_file &file ) {
+		auto const &cfile = file;
+		daw_ensure( not cfile );
+		daw_ensure( cfile.empty( ) );
+		daw_ensure( cfile.size( ) == 0 );
+		daw_ensure( cfile.data( ) == nullptr );
+		daw_ensure( file.data( ) == nullptr );
+		daw_ensure( static_cast<std::string_view>( cfile ).empty( ) );
+#if not defined( DAW_TEST_WINDOWS )
+		daw_ensure( file.begin( ) == file.end( ) );
+		daw_ensure( cfile.begin( ) == cfile.end( ) );
+		daw_ensure( cfile.cbegin( ) == cfile.cend( ) );
+#endif
+	}
+
+	void test_not_open( std::string const &file_name ) {
+		create_file( file_name, test_data );
+		auto file = mapped_file{ };
+		ensure_not_open( file );
+
+		// Moved from, by construction and by assignment
+		daw_ensure( file.open( file_name ) );
+		auto file2 = std::move( file );
+		ensure_not_open( file );
+		daw_ensure( contents( file2 ) == test_data );
+		file = std::move( file2 );
+		ensure_not_open( file2 );
+		daw_ensure( contents( file ) == test_data );
+
+		// Assigning to itself changes nothing
+		auto &same = file;
+		file = std::move( same );
+		daw_ensure( contents( file ) == test_data );
+
+		// Assigning one that is not open closes the file
+		file = mapped_file{ };
+		ensure_not_open( file );
+		file = std::move( file2 );
+		ensure_not_open( file );
+
+		// It can be used again
+		daw_ensure( file.open( file_name ) );
+		daw_ensure( contents( file ) == test_data );
+	}
+
 	void test_missing_file( ) {
 		auto file = mapped_file{ };
 		clear_last_error( );
@@ -227,6 +272,7 @@ int main( ) {
 	test_read( file_name );
 	test_read_write( file_name );
 	test_empty_file( empty_name );
+	test_not_open( file_name );
 	test_missing_file( );
 	test_directory( );
 	test_reopen( file_name );

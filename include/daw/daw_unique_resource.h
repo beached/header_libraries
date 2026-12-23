@@ -11,6 +11,7 @@
 #include "daw_exchange.h"
 #include "daw_move.h"
 
+#include <cassert>
 #include <optional>
 #include <type_traits>
 
@@ -27,7 +28,12 @@ namespace daw {
 
 		unique_resource &operator=( unique_resource &&rhs ) noexcept(
 		  std::is_nothrow_move_assignable_v<T> ) {
-			reset( rhs.release( ) );
+			if( rhs.value ) {
+				reset( rhs.release( ) );
+			} else {
+				reset( );
+				value = std::nullopt;
+			}
 			return *this;
 		}
 

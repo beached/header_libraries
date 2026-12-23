@@ -67,7 +67,9 @@ namespace daw::filesystem {
 				}
 			}
 		};
-		daw::unique_resource<fdata_t, cleanup_t> m_fdata;
+		// Always has a value, so that the accessors do not need to check.  When
+		// nothing is open it is a default fdata_t
+		daw::unique_resource<fdata_t, cleanup_t> m_fdata{ fdata_t{} };
 
 		/// @brief Release everything and leave the reason in errno
 		[[nodiscard]] bool open_failed( int err ) noexcept {
@@ -101,6 +103,24 @@ namespace daw::filesystem {
 
 	public:
 		explicit memory_mapped_file_t( ) = default;
+		~memory_mapped_file_t( ) = default;
+		memory_mapped_file_t( memory_mapped_file_t const & ) = delete;
+		memory_mapped_file_t &operator=( memory_mapped_file_t const & ) = delete;
+
+		/// @post other is not open
+		memory_mapped_file_t( memory_mapped_file_t &&other ) noexcept
+		  : m_fdata( std::move( other.m_fdata ) ) {
+			other.m_fdata.emplace( );
+		}
+
+		/// @post rhs is not open, unless it is this object
+		memory_mapped_file_t &operator=( memory_mapped_file_t &&rhs ) noexcept {
+			if( this != &rhs ) {
+				m_fdata = std::move( rhs.m_fdata );
+				rhs.m_fdata.emplace( );
+			}
+			return *this;
+		}
 
 		/// @brief Open memory mapped file with file path supplied
 		/// @pre *file_path.end( ) == '\0'
@@ -270,7 +290,9 @@ namespace daw::filesystem {
 			}
 		};
 
-		daw::unique_resource<fdata_t, cleanup_t> m_fdata;
+		// Always has a value, so that the accessors do not need to check.  When
+		// nothing is open it is a default fdata_t
+		daw::unique_resource<fdata_t, cleanup_t> m_fdata{ fdata_t{} };
 
 		/// @brief Release everything and leave the reason in GetLastError( )
 		[[nodiscard]] bool open_failed( DWORD err ) noexcept {
@@ -321,6 +343,24 @@ namespace daw::filesystem {
 
 	public:
 		explicit memory_mapped_file_t( ) = default;
+		~memory_mapped_file_t( ) = default;
+		memory_mapped_file_t( memory_mapped_file_t const & ) = delete;
+		memory_mapped_file_t &operator=( memory_mapped_file_t const & ) = delete;
+
+		/// @post other is not open
+		memory_mapped_file_t( memory_mapped_file_t &&other ) noexcept
+		  : m_fdata( std::move( other.m_fdata ) ) {
+			other.m_fdata.emplace( );
+		}
+
+		/// @post rhs is not open, unless it is this object
+		memory_mapped_file_t &operator=( memory_mapped_file_t &&rhs ) noexcept {
+			if( this != &rhs ) {
+				m_fdata = std::move( rhs.m_fdata );
+				rhs.m_fdata.emplace( );
+			}
+			return *this;
+		}
 
 		/// @brief Open memory mapped file with file path supplied
 		/// @pre *file_path.end( ) == '\0'
