@@ -10,6 +10,7 @@
 
 #include "daw/daw_apply.h"
 #include "daw/daw_attributes.h"
+#include "daw/daw_ensure.h"
 #include "daw/daw_monadic_pointer_ops.h"
 
 #include <cassert>
