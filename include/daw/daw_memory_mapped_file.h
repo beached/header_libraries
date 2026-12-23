@@ -21,8 +21,10 @@
 #include <utility>
 
 #if not defined( _MSC_VER ) and not defined( __MINGW32__ )
+#include <cerrno>
 #include <fcntl.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <type_traits>
 #include <unistd.h>
@@ -67,6 +69,36 @@ namespace daw::filesystem {
 		};
 		daw::unique_resource<fdata_t, cleanup_t> m_fdata;
 
+		/// @brief Release everything and leave the reason in errno
+		[[nodiscard]] bool open_failed( int err ) noexcept {
+			m_fdata.reset( );
+			errno = err;
+			return false;
+		}
+
+		/// @brief Is a file with a reported size of zero really an empty file.
+		/// Directories, devices, and generated files, such as those in /proc, can
+		/// report a size of zero too
+		/// @return 0 when it is, otherwise an errno value
+		[[nodiscard]] static int check_empty( int fid ) noexcept {
+			struct stat info{ };
+			if( fstat( fid, &info ) != 0 ) {
+				return errno;
+			}
+			if( S_ISDIR( info.st_mode ) ) {
+				return EISDIR;
+			}
+			if( not S_ISREG( info.st_mode ) ) {
+				return ENODEV;
+			}
+			char c{ };
+			auto const count = pread( fid, &c, 1, 0 );
+			if( count < 0 ) {
+				return errno;
+			}
+			return count == 0 ? 0 : ENODEV;
+		}
+
 	public:
 		explicit memory_mapped_file_t( ) = default;
 
@@ -80,6 +112,8 @@ namespace daw::filesystem {
 
 		/// @brief Open memory mapped file with file path supplied
 		/// @pre *file.end( ) == '\0'
+		/// @return true when the file is open.  An empty file is, with a size( ) of
+		/// 0 and a null data( ).  When false the reason is in errno
 		[[nodiscard]] bool open( daw::string_view file,
 		                         open_mode mode = open_mode::read ) noexcept {
 
@@ -89,27 +123,30 @@ namespace daw::filesystem {
 			if( m_fdata->file < 0 ) {
 				return false;
 			}
-			{
-				auto const fsz = lseek( m_fdata->file, 0, SEEK_END );
-				lseek( m_fdata->file, 0, SEEK_SET );
-				if( fsz <= 0 ) {
-					m_fdata.reset( );
-					return false;
-				}
-				m_fdata->size = static_cast<size_type>( fsz );
+			auto const fsz = lseek( m_fdata->file, 0, SEEK_END );
+			if( fsz < 0 ) {
+				return open_failed( errno );
 			}
-			m_fdata->ptr = static_cast<pointer>(
+			lseek( m_fdata->file, 0, SEEK_SET );
+			if( fsz == 0 ) {
+				// mmap cannot map 0 bytes, an empty file has no data
+				if( int const err = check_empty( m_fdata->file ); err != 0 ) {
+					return open_failed( err );
+				}
+				return true;
+			}
+			auto *const ptr =
 			  mmap( nullptr,
-			        m_fdata->size,
+			        static_cast<size_type>( fsz ),
 			        mode == open_mode::read ? PROT_READ : PROT_READ | PROT_WRITE,
 			        MAP_SHARED,
 			        m_fdata->file,
-			        0 ) );
-
-			if( m_fdata->ptr == MAP_FAILED ) {
-				m_fdata.reset( );
-				return false;
+			        0 );
+			if( ptr == MAP_FAILED ) {
+				return open_failed( errno );
 			}
+			m_fdata->ptr = static_cast<pointer>( ptr );
+			m_fdata->size = static_cast<size_type>( fsz );
 			return true;
 		}
 
@@ -162,7 +199,7 @@ namespace daw::filesystem {
 		}
 
 		constexpr explicit operator bool( ) const noexcept {
-			return m_fdata->file >= 0 and m_fdata->ptr != nullptr;
+			return m_fdata->file >= 0;
 		}
 
 		template<typename Traits>
@@ -177,6 +214,11 @@ namespace daw::filesystem {
 				return GENERIC_READ;
 			}
 			return GENERIC_READ | GENERIC_WRITE;
+		}
+
+		static constexpr DWORD ShareMode( open_mode m ) {
+			// Other readers do not affect a read only mapping
+			return m == open_mode::read ? FILE_SHARE_READ : 0;
 		}
 
 		static constexpr long PageMode( open_mode m ) {
@@ -211,21 +253,71 @@ namespace daw::filesystem {
 			HANDLE handle = nullptr;
 			size_t size = 0;
 			pointer ptr = nullptr;
+			// An empty file is open but has neither a handle nor a ptr
+			bool is_open = false;
 		};
 
 		struct cleanup_t {
 			constexpr void operator( )( fdata_t &d ) noexcept {
 				d.size = 0;
+				d.is_open = false;
 				if( auto tmp = daw::exchange( d.ptr, nullptr ); tmp ) {
 					::UnmapViewOfFile( static_cast<LPVOID>( tmp ) );
 				}
 				if( auto tmp = daw::exchange( d.handle, nullptr ); tmp ) {
-					::CloseHandle( d.handle );
+					::CloseHandle( tmp );
 				}
 			}
 		};
 
 		daw::unique_resource<fdata_t, cleanup_t> m_fdata;
+
+		/// @brief Release everything and leave the reason in GetLastError( )
+		[[nodiscard]] bool open_failed( DWORD err ) noexcept {
+			m_fdata.reset( );
+			::SetLastError( err );
+			return false;
+		}
+
+		/// @brief Map the file and close file_handle, the mapping does not need it
+		[[nodiscard]] bool map_file( HANDLE file_handle, open_mode mode ) noexcept {
+			if( file_handle == INVALID_HANDLE_VALUE ) {
+				return false;
+			}
+			LARGE_INTEGER fsz;
+			if( not ::GetFileSizeEx( file_handle, &fsz ) ) {
+				auto const err = ::GetLastError( );
+				::CloseHandle( file_handle );
+				return open_failed( err );
+			}
+			if( fsz.QuadPart == 0 ) {
+				// CreateFileMapping cannot map 0 bytes, an empty file has no data
+				::CloseHandle( file_handle );
+				m_fdata->is_open = true;
+				return true;
+			}
+			m_fdata->handle =
+			  ::CreateFileMapping( file_handle,
+			                       nullptr,
+			                       mapfile_impl::PageMode( mode ),
+			                       static_cast<DWORD>( fsz.u.HighPart ),
+			                       fsz.u.LowPart,
+			                       nullptr );
+			auto const mapping_err = ::GetLastError( );
+			::CloseHandle( file_handle );
+			if( m_fdata->handle == nullptr ) {
+				return open_failed( mapping_err );
+			}
+			auto *const ptr = ::MapViewOfFile(
+			  m_fdata->handle, mapfile_impl::MapMode( mode ), 0, 0, 0 );
+			if( ptr == nullptr ) {
+				return open_failed( ::GetLastError( ) );
+			}
+			m_fdata->ptr = static_cast<pointer>( ptr );
+			m_fdata->size = static_cast<size_t>( fsz.QuadPart );
+			m_fdata->is_open = true;
+			return true;
+		}
 
 	public:
 		explicit memory_mapped_file_t( ) = default;
@@ -248,93 +340,42 @@ namespace daw::filesystem {
 
 		/// @brief Open memory mapped file with file path supplied
 		/// @pre *file.end( ) == '\0'
+		/// @return true when the file is open.  An empty file is, with a size( ) of
+		/// 0 and a null data( ).  When false GetLastError( )
+		/// has the reason
 		[[nodiscard]] bool open( daw::string_view file,
 		                         open_mode mode = open_mode::read ) noexcept {
 
+			// Close what is open first, it could be the same file
 			m_fdata.emplace( );
-			{
-				HANDLE file_handle =
-				  ::CreateFileA( file.data( ),
-				                 mapfile_impl::CreateFileMode( mode ),
-				                 0,
-				                 nullptr,
-				                 OPEN_EXISTING,
-				                 FILE_ATTRIBUTE_NORMAL,
-				                 nullptr );
-				if( file_handle == INVALID_HANDLE_VALUE ) {
-					return false;
-				}
-				LARGE_INTEGER fsz;
-				if( not ::GetFileSizeEx( file_handle, &fsz ) or fsz.QuadPart <= 0 ) {
-					m_fdata.reset( );
-					return false;
-				}
-				m_fdata->size = static_cast<size_t>( fsz.QuadPart );
-				m_fdata->handle = ::CreateFileMapping( file_handle,
-				                                       nullptr,
-				                                       mapfile_impl::PageMode( mode ),
-				                                       fsz.u.HighPart,
-				                                       fsz.u.LowPart,
-				                                       nullptr );
-				if( m_fdata->handle == nullptr ) {
-					m_fdata.reset( );
-					return false;
-				}
-				CloseHandle( file_handle );
-			}
-			auto ptr = MapViewOfFile(
-			  m_fdata->handle, mapfile_impl::MapMode( mode ), 0, 0, 0 );
-			if( ptr == nullptr ) {
-				m_fdata.reset( );
-				return false;
-			}
-			m_fdata->ptr = static_cast<pointer>( ptr );
-			return true;
+			return map_file( ::CreateFileA( file.data( ),
+			                                mapfile_impl::CreateFileMode( mode ),
+			                                mapfile_impl::ShareMode( mode ),
+			                                nullptr,
+			                                OPEN_EXISTING,
+			                                FILE_ATTRIBUTE_NORMAL,
+			                                nullptr ),
+			                 mode );
 		}
 
 		/// @brief Open memory mapped file with file path supplied
 		/// @pre *file.end( ) == '\0'
+		/// @return true when the file is open.  An empty file is, with a size( ) of
+		/// 0 and a null data( ).  When false GetLastError( )
+		/// has the reason
 		[[nodiscard]] bool open( daw::wstring_view file,
 		                         open_mode mode = open_mode::read ) noexcept {
 
-			{
-				HANDLE file_handle =
-				  ::CreateFileW( file.data( ),
-				                 mapfile_impl::CreateFileMode( mode ),
-				                 0,
-				                 nullptr,
-				                 OPEN_EXISTING,
-				                 FILE_ATTRIBUTE_NORMAL,
-				                 nullptr );
-				if( file_handle == INVALID_HANDLE_VALUE ) {
-					return false;
-				}
-				LARGE_INTEGER fsz;
-				if( not ::GetFileSizeEx( file_handle, &fsz ) or fsz.QuadPart <= 0 ) {
-					m_fdata.reset( );
-					return false;
-				}
-				m_fdata->size = static_cast<size_t>( fsz.QuadPart );
-				m_fdata->handle = ::CreateFileMapping( file_handle,
-				                                       nullptr,
-				                                       mapfile_impl::PageMode( mode ),
-				                                       fsz.u.HighPart,
-				                                       fsz.u.LowPart,
-				                                       nullptr );
-				if( m_fdata->handle == nullptr ) {
-					m_fdata.reset( );
-					return false;
-				}
-				CloseHandle( file_handle );
-			}
-			auto ptr = MapViewOfFile(
-			  m_fdata->handle, mapfile_impl::MapMode( mode ), 0, 0, 0 );
-			if( ptr == nullptr ) {
-				m_fdata.reset( );
-				return false;
-			}
-			m_fdata->ptr = static_cast<pointer>( ptr );
-			return true;
+			// Close what is open first, it could be the same file
+			m_fdata.emplace( );
+			return map_file( ::CreateFileW( file.data( ),
+			                                mapfile_impl::CreateFileMode( mode ),
+			                                mapfile_impl::ShareMode( mode ),
+			                                nullptr,
+			                                OPEN_EXISTING,
+			                                FILE_ATTRIBUTE_NORMAL,
+			                                nullptr ),
+			                 mode );
 		}
 
 		[[nodiscard]] reference operator[]( size_type pos ) noexcept {
@@ -362,8 +403,7 @@ namespace daw::filesystem {
 		}
 
 		constexpr explicit operator bool( ) const noexcept {
-			return m_fdata->size == 0 or m_fdata->ptr == nullptr or
-			       m_fdata->handle == nullptr;
+			return m_fdata->is_open;
 		}
 
 		operator std::basic_string_view<T>( ) const {
