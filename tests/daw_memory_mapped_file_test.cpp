@@ -100,7 +100,7 @@ namespace {
 		create_file( file_name, test_data );
 		{
 			auto file =
-			  mapped_file{ file_name, daw::filesystem::open_mode::read_write };
+			  mapped_file( file_name, daw::filesystem::open_mode::read_write );
 			daw_ensure( file );
 			file[0] = 't';
 		}
